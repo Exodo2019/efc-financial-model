@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: efc_postgres
+    environment:
+      POSTGRES_DB: efc_financial
+      POSTGRES_USER: efc_user
+      POSTGRES_PASSWORD: efc_secure_2024
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: efc_backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://efc_user:efc_secure_2024@postgres:5432/efc_financial
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ./backend:/app
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

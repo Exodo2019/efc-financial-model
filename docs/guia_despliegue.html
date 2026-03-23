@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de Despliegue y Operaciones — EFC Financial Model</title>
+<style>
+  :root {
+    --navy: #0f1e36;
+    --gold: #C9A84C;
+    --gold-light: #e8c96d;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --bg-code: #f1f5f9;
+    --purple: #7c3aed;
+    --purple-light: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    background: #f8fafc;
+  }
+  .page-wrap { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .toc-sidebar {
+    width: 265px;
+    flex-shrink: 0;
+    background: #1a0a2e;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 0 0 2rem;
+  }
+  .toc-brand {
+    padding: 1.5rem 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 0.5rem;
+  }
+  .toc-brand .badge {
+    display: inline-block;
+    background: var(--purple);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .toc-brand h2 { color: white; font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .toc-brand p { color: rgba(255,255,255,0.4); font-size: 11px; margin-top: 3px; }
+  .toc-nav { padding: 0.5rem 0.75rem; }
+  .toc-section-label { padding: 10px 10px 4px; color: rgba(255,255,255,0.2); font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+  .toc-nav a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 10px; color: rgba(255,255,255,0.55);
+    text-decoration: none; font-size: 12px; border-radius: 6px;
+    transition: all 0.15s; margin-bottom: 1px;
+  }
+  .toc-nav a:hover { background: rgba(124,58,237,0.2); color: #c4b5fd; }
+  .toc-nav a .icon { font-size: 13px; width: 18px; text-align: center; flex-shrink: 0; }
+
+  /* ── Main ── */
+  .main-content { flex: 1; min-width: 0; }
+
+  /* ── Header ── */
+  .doc-header {
+    background: linear-gradient(135deg, #1a0a2e 0%, #2d1b69 60%, #0f1e36 100%);
+    padding: 3rem 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .doc-header::after {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(124,58,237,0.2) 0%, transparent 70%);
+  }
+  .doc-type {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.4);
+    color: #c4b5fd; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 20px; margin-bottom: 1rem;
+  }
+  .doc-header h1 { color: white; font-size: 2rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+  .doc-header .subtitle { color: rgba(255,255,255,0.5); font-size: 14px; margin-bottom: 2rem; }
+  .doc-meta { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-item .label { color: rgba(255,255,255,0.3); font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .meta-item .value { color: rgba(255,255,255,0.85); font-size: 13px; font-weight: 500; }
+
+  /* ── Content ── */
+  .content-area { padding: 2.5rem 3rem; max-width: 960px; }
+  section { margin-bottom: 3.5rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 1.5rem; padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #1a0a2e, #2d1b69);
+    color: #c4b5fd; border-radius: 9px; font-size: 18px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .section-header h2 { font-size: 1.25rem; font-weight: 700; color: var(--navy); }
+  h3 {
+    font-size: 1rem; font-weight: 700; color: var(--navy);
+    margin: 1.5rem 0 0.75rem; padding-left: 0.75rem;
+    border-left: 3px solid var(--purple-light);
+  }
+  h4 { font-size: 0.875rem; font-weight: 700; color: var(--text-muted); margin: 1.25rem 0 0.5rem; }
+  p { margin-bottom: 0.75rem; }
+  ul, ol { padding-left: 1.5rem; margin-bottom: 0.75rem; }
+  li { margin-bottom: 5px; font-size: 13.5px; }
+  strong { font-weight: 700; color: var(--navy); }
+  code { background: var(--bg-code); color: #7c3aed; padding: 1px 6px; border-radius: 4px; font-size: 12px; font-family: 'Cascadia Code', 'Fira Code', monospace; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: #1e1b4b;
+    color: #c4b5fd;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 0.75rem 0 1rem;
+    border: 1px solid rgba(124,58,237,0.2);
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .comment { color: rgba(196,181,253,0.35); }
+  .cmd-green { color: #86efac; }
+  .cmd-amber { color: #fde68a; }
+  .cmd-blue { color: #93c5fd; }
+  .cmd-red { color: #fca5a5; }
+  .cmd-white { color: #f1f5f9; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { background: #1a0a2e; }
+  thead th { color: #c4b5fd; font-weight: 600; padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: #faf5ff; }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 9px 14px; vertical-align: top; }
+  .badge-yes { color: #059669; font-weight: 600; }
+  .badge-no { color: var(--text-muted); }
+
+  /* ── Requirement cards ── */
+  .req-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  .req-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+  .req-card .req-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--purple); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+  /* ── Steps ── */
+  .steps { display: flex; flex-direction: column; gap: 8px; margin: 1rem 0; }
+  .step { display: flex; align-items: flex-start; gap: 14px; background: white; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .step-num { width: 28px; height: 28px; background: #1a0a2e; color: #c4b5fd; border-radius: 50%; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-content { flex: 1; font-size: 13.5px; padding-top: 3px; }
+
+  /* ── Note boxes ── */
+  .note { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; margin: 1rem 0; font-size: 13px; }
+  .note.info { background: #f5f3ff; border: 1px solid #ddd6fe; }
+  .note.info .note-icon { color: var(--purple); font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .note.warn { background: #fffbeb; border: 1px solid #fde68a; }
+  .note.warn .note-icon { color: #d97706; font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .note.danger { background: #fff1f2; border: 1px solid #fecdd3; }
+  .note.danger .note-icon { color: #dc2626; font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .note.success { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .note.success .note-icon { color: #16a34a; font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .note p { margin: 0; }
+
+  /* ── ENV file ── */
+  .env-file {
+    background: #0d0d0d;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 1rem 0;
+    border: 1px solid #1e293b;
+  }
+  .env-header {
+    background: #1e1b4b;
+    padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid rgba(124,58,237,0.2);
+    font-size: 11px; color: rgba(196,181,253,0.6);
+  }
+  .env-header::before { content: '📄'; }
+  .env-body { padding: 1.25rem 1.5rem; font-family: monospace; font-size: 12px; line-height: 1.8; }
+  .env-comment { color: #4ade80; opacity: 0.6; }
+  .env-key { color: #93c5fd; }
+  .env-val { color: #fde68a; }
+  .env-section { color: #c4b5fd; font-weight: bold; margin-top: 4px; }
+
+  /* ── Troubleshoot cards ── */
+  .trouble-card { background: white; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .trouble-header { background: #f5f3ff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+  .trouble-icon { font-size: 16px; }
+  .trouble-title { font-weight: 700; font-size: 13px; color: var(--navy); }
+  .trouble-body { padding: 12px 14px; }
+  .trouble-body p { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+  .trouble-body pre { font-size: 11.5px; margin: 6px 0; }
+  .trouble-causes { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+  .trouble-cause { display: flex; align-items: flex-start; gap: 6px; font-size: 12.5px; color: var(--text-muted); padding: 4px 0; }
+  .trouble-cause::before { content: '→'; color: var(--purple-light); flex-shrink: 0; }
+
+  /* ── Checklist ── */
+  .checklist-section { background: white; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+  .checklist-header { background: var(--navy); padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+  .checklist-header h4 { color: var(--gold); margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .checklist-body { padding: 10px 16px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .check-item:last-child { border-bottom: none; }
+  .check-box { width: 16px; height: 16px; border: 1.5px solid #cbd5e1; border-radius: 3px; flex-shrink: 0; margin-top: 3px; }
+  .check-text { flex: 1; color: var(--text); }
+
+  /* ── Emergency cards ── */
+  .emergency-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin: 1rem 0; }
+  .emergency-card { background: white; border: 1px solid #fecdd3; border-top: 3px solid var(--red); border-radius: 10px; padding: 14px; }
+  .emergency-card .em-title { font-weight: 700; font-size: 13px; color: #991b1b; margin-bottom: 8px; display: flex; gap: 6px; align-items: center; }
+  .emergency-card ol { padding-left: 1.2rem; }
+  .emergency-card li { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .emergency-card li code { font-size: 11px; }
+
+  /* ── Contact table ── */
+  .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 1rem 0; }
+  .contact-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .contact-service { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 4px; }
+  .contact-url { font-size: 12.5px; color: var(--navy); font-weight: 600; word-break: break-all; }
+
+  /* ── Footer ── */
+  .footer { margin-top: 3rem; padding: 1.5rem 3rem; background: #1a0a2e; color: rgba(255,255,255,0.35); font-size: 11px; text-align: center; }
+  .footer span { color: #c4b5fd; }
+
+  @media (max-width: 768px) {
+    .toc-sidebar { display: none; }
+    .doc-header { padding: 2rem 1.5rem; }
+    .content-area { padding: 1.5rem; }
+    .req-grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .toc-sidebar { display: none; }
+    body { background: white; }
+    .content-area { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<!-- ── SIDEBAR ── -->
+<nav class="toc-sidebar">
+  <div class="toc-brand">
+    <div class="badge">Guía DevOps</div>
+    <h2>EFC Financial Model</h2>
+    <p>Despliegue y Operaciones v2.0</p>
+  </div>
+  <div class="toc-nav">
+    <div class="toc-section-label">Secciones</div>
+    <a href="#s1"><span class="icon">🖥️</span> Requisitos del Servidor</a>
+    <a href="#s2"><span class="icon">⚙️</span> Config. Inicial</a>
+    <a href="#s3"><span class="icon">🔑</span> Variables de Entorno</a>
+    <a href="#s4"><span class="icon">🚀</span> Despliegue</a>
+    <a href="#s5"><span class="icon">🔒</span> Certificados SSL</a>
+    <a href="#s6"><span class="icon">📡</span> Monitoreo y Logs</a>
+    <a href="#s7"><span class="icon">💾</span> Base de Datos</a>
+    <a href="#s8"><span class="icon">🔄</span> Actualizaciones</a>
+    <a href="#s9"><span class="icon">🔧</span> Resolución Problemas</a>
+    <a href="#s10"><span class="icon">🚨</span> Emergencias</a>
+    <a href="#s11"><span class="icon">🪟</span> Azure AD</a>
+    <a href="#s12"><span class="icon">✅</span> Checklist Entrega</a>
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<div class="main-content">
+
+  <div class="doc-header">
+    <div class="doc-type">🛠️ Guía de Despliegue y Operaciones</div>
+    <h1>Guía de Despliegue y Operaciones</h1>
+    <p class="subtitle">EFC Financial Model — Infraestructura, Mantenimiento y Procedimientos de Emergencia</p>
+    <div class="doc-meta">
+      <div class="meta-item"><span class="label">Versión</span><span class="value">2.0</span></div>
+      <div class="meta-item"><span class="label">Fecha</span><span class="value">Marzo 2026</span></div>
+      <div class="meta-item"><span class="label">Audiencia</span><span class="value">Equipo de TI / DevOps EFC SAC</span></div>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- S1 -->
+    <section id="s1">
+      <div class="section-header">
+        <div class="section-icon">🖥️</div>
+        <h2>Requisitos del Servidor</h2>
+      </div>
+      <div class="req-grid">
+        <div class="req-card">
+          <div class="req-title">🔩 Hardware Mínimo / Recomendado</div>
+          <div class="table-wrap" style="border:none;margin:0">
+            <table>
+              <thead><tr><th>Recurso</th><th>Mínimo</th><th>Recomendado</th></tr></thead>
+              <tbody>
+                <tr><td>CPU</td><td>2 vCPU</td><td><strong>4 vCPU</strong></td></tr>
+                <tr><td>RAM</td><td>4 GB</td><td><strong>8 GB</strong></td></tr>
+                <tr><td>Disco</td><td>40 GB SSD</td><td><strong>80 GB SSD</strong></td></tr>
+                <tr><td>Red</td><td>100 Mbps</td><td><strong>1 Gbps</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="req-card">
+          <div class="req-title">📦 Software Requerido</div>
+          <div class="table-wrap" style="border:none;margin:0">
+            <table>
+              <thead><tr><th>Software</th><th>Versión</th></tr></thead>
+              <tbody>
+                <tr><td>Ubuntu Server</td><td>22.04 LTS</td></tr>
+                <tr><td>Docker</td><td>24.0+</td></tr>
+                <tr><td>Docker Compose</td><td>2.20+</td></tr>
+                <tr><td>Git</td><td>2.x</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="note info">
+        <span class="note-icon">🌐</span>
+        <p><strong>Servidor actual:</strong> <code>fdiaz@158.220.115.192</code> — Path: <code>~/efc-financial-model/</code> — Dominio: <code>eeff.efc.com.pe</code></p>
+      </div>
+    </section>
+
+    <!-- S2 -->
+    <section id="s2">
+      <div class="section-header">
+        <div class="section-icon">⚙️</div>
+        <h2>Configuración Inicial del Servidor</h2>
+      </div>
+
+      <h3>2.1 Instalar Docker (primera vez)</h3>
+      <pre><span class="comment"># Actualizar paquetes del sistema</span>
+<span class="cmd-green">sudo apt update && sudo apt upgrade -y</span>
+
+<span class="comment"># Instalar Docker Engine y Docker Compose plugin</span>
+<span class="cmd-green">sudo apt install -y docker.io docker-compose-plugin</span>
+
+<span class="comment"># Agregar usuario al grupo docker (evita usar sudo)</span>
+<span class="cmd-green">sudo usermod -aG docker $USER</span>
+<span class="cmd-green">newgrp docker</span>
+
+<span class="comment"># Verificar instalación correcta</span>
+<span class="cmd-blue">docker --version</span>
+<span class="cmd-blue">docker compose version</span></pre>
+
+      <h3>2.2 Clonar Repositorio y Configurar DNS</h3>
+      <pre><span class="comment"># Clonar el proyecto</span>
+<span class="cmd-green">cd ~</span>
+<span class="cmd-green">git clone &lt;repositorio&gt; efc-financial-model</span>
+<span class="cmd-green">cd efc-financial-model</span></pre>
+      <div class="note info">
+        <span class="note-icon">🌐</span>
+        <p><strong>DNS:</strong> En el panel DNS del dominio, crear registro A: <code>eeff</code> → <code>158.220.115.192</code> TTL: 300</p>
+      </div>
+    </section>
+
+    <!-- S3 -->
+    <section id="s3">
+      <div class="section-header">
+        <div class="section-icon">🔑</div>
+        <h2>Variables de Entorno</h2>
+      </div>
+      <p>Crear el archivo <code>.env</code> en el directorio del backend:</p>
+      <pre><span class="cmd-green">cd ~/efc-financial-model/backend-node</span>
+<span class="cmd-green">cp .env.example .env</span>
+<span class="cmd-green">nano .env</span></pre>
+
+      <div class="env-file">
+        <div class="env-header">backend-node/.env — CONFIDENCIAL · No subir a git</div>
+        <div class="env-body">
+          <span class="env-comment"># ═══════════════════════════════════════════════════════</span><br>
+          <span class="env-comment">#  EFC Financial Model — Variables de Entorno</span><br>
+          <span class="env-comment">#  SECRETO: No compartir ni versionar en git</span><br>
+          <span class="env-comment"># ═══════════════════════════════════════════════════════</span><br>
+          <br>
+          <span class="env-comment"># Base de datos PostgreSQL</span><br>
+          <span class="env-key">DATABASE_URL</span>=<span class="env-val">postgresql://efc_user:EFCsecure2024!@postgres:5432/efc_financial</span><br>
+          <br>
+          <span class="env-comment"># Servidor</span><br>
+          <span class="env-key">PORT</span>=<span class="env-val">8001</span><br>
+          <span class="env-key">NODE_ENV</span>=<span class="env-val">production</span><br>
+          <span class="env-key">APP_URL</span>=<span class="env-val">https://eeff.efc.com.pe</span><br>
+          <br>
+          <span class="env-comment"># Claude AI (Anthropic) — OCR + Chat</span><br>
+          <span class="env-key">ANTHROPIC_API_KEY</span>=<span class="env-val">sk-ant-api03-XXXXXXXXXXXXXXXXXXXXXXXX</span><br>
+          <br>
+          <span class="env-comment"># Microsoft Azure AD — OAuth 2.0</span><br>
+          <span class="env-key">MICROSOFT_CLIENT_ID</span>=<span class="env-val">XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX</span><br>
+          <span class="env-key">MICROSOFT_CLIENT_SECRET</span>=<span class="env-val">XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</span><br>
+          <span class="env-key">MICROSOFT_TENANT_ID</span>=<span class="env-val">XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX</span><br>
+          <br>
+          <span class="env-comment"># JWT — Generar con: openssl rand -hex 32</span><br>
+          <span class="env-key">SESSION_SECRET</span>=<span class="env-val">cambiar-por-cadena-aleatoria-de-64-caracteres</span>
+        </div>
+      </div>
+
+      <pre><span class="comment"># Generar SESSION_SECRET seguro (64 chars aleatorios)</span>
+<span class="cmd-blue">openssl rand -hex 32</span>
+
+<span class="comment"># Proteger el archivo</span>
+<span class="cmd-green">chmod 600 ~/efc-financial-model/backend-node/.env</span></pre>
+
+      <h3>Variables requeridas</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Descripción</th><th>Requerido</th></tr></thead>
+          <tbody>
+            <tr><td><code>ANTHROPIC_API_KEY</code></td><td>API key Claude AI para OCR + Chat</td><td class="badge-yes">Sí</td></tr>
+            <tr><td><code>MICROSOFT_CLIENT_ID</code></td><td>Azure AD App Registration ID</td><td class="badge-yes">Sí</td></tr>
+            <tr><td><code>MICROSOFT_CLIENT_SECRET</code></td><td>Azure AD Client Secret</td><td class="badge-yes">Sí</td></tr>
+            <tr><td><code>MICROSOFT_TENANT_ID</code></td><td>Azure Tenant ID de EFC</td><td class="badge-yes">Sí</td></tr>
+            <tr><td><code>SESSION_SECRET</code></td><td>Clave para firmar JWT (64+ chars)</td><td class="badge-yes">Sí</td></tr>
+            <tr><td><code>DATABASE_URL</code></td><td>URL PostgreSQL completa</td><td class="badge-yes">Sí (prod)</td></tr>
+            <tr><td><code>PORT</code></td><td>Puerto del servidor (default: 8001)</td><td class="badge-no">No</td></tr>
+            <tr><td><code>APP_URL</code></td><td>URL frontend para CORS</td><td class="badge-yes">Sí (prod)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- S4 -->
+    <section id="s4">
+      <div class="section-header">
+        <div class="section-icon">🚀</div>
+        <h2>Despliegue en Producción</h2>
+      </div>
+
+      <h3>4.1 Primer Despliegue Completo</h3>
+      <pre><span class="cmd-green">cd ~/efc-financial-model</span>
+
+<span class="comment"># Build de todas las imágenes Docker</span>
+<span class="cmd-green">docker compose -f docker-compose.prod.yml build</span>
+
+<span class="comment"># Levantar todos los servicios en segundo plano</span>
+<span class="cmd-green">docker compose -f docker-compose.prod.yml up -d</span>
+
+<span class="comment"># Verificar que todos los contenedores estén running</span>
+<span class="cmd-blue">docker compose -f docker-compose.prod.yml ps</span>
+
+<span class="comment"># Verificar health check del backend</span>
+<span class="cmd-blue">curl https://eeff.efc.com.pe/health</span>
+<span class="comment"># Respuesta esperada: {"status":"ok","db":"connected"}</span></pre>
+
+      <div class="note success"><span class="note-icon">✅</span><p>Salida esperada de <code>docker compose ps</code>: los 4 contenedores (<code>efc_postgres</code>, <code>efc_backend</code>, <code>efc_frontend</code>, <code>traefik</code>) deben mostrar status <strong>Up</strong>.</p></div>
+
+      <h3>4.2 Actualizar Solo el Frontend (cambios UI)</h3>
+      <pre><span class="comment"># Rebuild solo el frontend — más rápido que rebuild completo</span>
+<span class="cmd-green">docker compose -f docker-compose.prod.yml build frontend</span>
+<span class="cmd-green">docker compose -f docker-compose.prod.yml up -d frontend</span>
+
+<span class="comment"># Verificar</span>
+<span class="cmd-blue">curl -I https://eeff.efc.com.pe</span></pre>
+
+      <h3>4.3 Actualizar Solo el Backend</h3>
+      <pre><span class="cmd-green">docker compose -f docker-compose.prod.yml build backend</span>
+<span class="cmd-green">docker compose -f docker-compose.prod.yml up -d backend</span>
+
+<span class="comment"># Verificar logs post-deploy</span>
+<span class="cmd-blue">docker compose -f docker-compose.prod.yml logs --tail=50 backend</span></pre>
+    </section>
+
+    <!-- S5 -->
+    <section id="s5">
+      <div class="section-header">
+        <div class="section-icon">🔒</div>
+        <h2>Gestión de Certificados SSL</h2>
+      </div>
+      <div class="note success"><span class="note-icon">🔐</span><p>Los certificados Let's Encrypt se gestionan <strong>automáticamente</strong> por Traefik. Se renuevan 30 días antes de expirar sin intervención manual.</p></div>
+
+      <h3>Verificar y renovar certificado</h3>
+      <pre><span class="comment"># Verificar fecha de expiración del certificado SSL</span>
+<span class="cmd-blue">echo | openssl s_client -connect eeff.efc.com.pe:443 2>/dev/null \
+  | openssl x509 -noout -dates</span>
+
+<span class="comment"># Forzar renovación manual si necesario</span>
+<span class="cmd-green">docker compose -f docker-compose.prod.yml restart traefik</span></pre>
+    </section>
+
+    <!-- S6 -->
+    <section id="s6">
+      <div class="section-header">
+        <div class="section-icon">📡</div>
+        <h2>Monitoreo y Logs</h2>
+      </div>
+
+      <h3>Comandos de Monitoreo</h3>
+      <pre><span class="comment"># Estado de todos los contenedores</span>
+<span class="cmd-blue">docker compose -f docker-compose.prod.yml ps</span>
+
+<span class="comment"># Logs en tiempo real de todos los servicios</span>
+<span class="cmd-blue">docker compose -f docker-compose.prod.yml logs -f</span>
+
+<span class="comment"># Logs solo del backend (últimas 100 líneas)</span>
+<span class="cmd-blue">docker compose -f docker-compose.prod.yml logs --tail=100 backend</span>
+
+<span class="comment"># Uso de CPU / RAM / I/O por contenedor</span>
+<span class="cmd-blue">docker stats</span>
+
+<span class="comment"># Espacio en disco del servidor y Docker</span>
+<span class="cmd-blue">df -h && docker system df</span></pre>
+
+      <h3>Health Check Endpoints</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Endpoint</th><th>Respuesta esperada</th><th>¿Qué verifica?</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /health</code></td><td><code>{"status":"ok","db":"connected"}</code></td><td>Backend + DB</td></tr>
+            <tr><td><code>GET /api/ocr/status</code></td><td><code>{"available":true}</code></td><td>Claude AI API key</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Monitoreo Automático con Cron</h3>
+      <pre><span class="comment"># Agregar a crontab: alerta si el backend cae</span>
+<span class="cmd-green">crontab -e</span>
+
+<span class="comment"># Línea a agregar (verifica cada 5 minutos):</span>
+<span class="cmd-amber">*/5 * * * * curl -sf https://eeff.efc.com.pe/health || echo "ALERTA: EFC DOWN" | mail -s "EFC DOWN" admin@efc.com.pe</span></pre>
+    </section>
+
+    <!-- S7 -->
+    <section id="s7">
+      <div class="section-header">
+        <div class="section-icon">💾</div>
+        <h2>Base de Datos — Respaldos y Mantenimiento</h2>
+      </div>
+
+      <h3>7.1 Backup Manual</h3>
+      <pre><span class="comment"># Crear backup con timestamp</span>
+<span class="cmd-amber">FECHA=$(date +%Y%m%d_%H%M%S)</span>
+<span class="cmd-green">docker compose -f docker-compose.prod.yml exec postgres \
+  pg_dump -U efc_user efc_financial > backup_${FECHA}.sql</span>
+
+<span class="comment"># Comprimir para ahorrar espacio</span>
+<span class="cmd-green">gzip backup_${FECHA}.sql</span>
+
+<span class="comment"># Verificar que el backup se creó</span>
+<span class="cmd-blue">ls -lh backup_*.sql.gz</span></pre>
+
+      <h3>7.2 Backup Automático Diario (Cron)</h3>
+      <pre><span class="comment"># Agregar en crontab -e (backup a las 2:00 AM, retención 30 días)</span>
+<span class="cmd-amber">0 2 * * * cd ~/efc-financial-model && \
+  docker compose -f docker-compose.prod.yml exec -T postgres \
+  pg_dump -U efc_user efc_financial | gzip > \
+  ~/backups/efc_$(date +\%Y\%m\%d).sql.gz && \
+  find ~/backups -name "*.sql.gz" -mtime +30 -delete</span></pre>
+
+      <h3>7.3 Restaurar desde Backup</h3>
+      <pre><span class="comment"># Restaurar base de datos desde un backup comprimido</span>
+<span class="cmd-red">gunzip < backup_20260315_020000.sql.gz | \
+  docker compose -f docker-compose.prod.yml exec -T postgres \
+  psql -U efc_user efc_financial</span></pre>
+
+      <div class="note warn"><span class="note-icon">⚠️</span><p>La restauración <strong>sobreescribe</strong> todos los datos actuales. Hacer un backup previo antes de restaurar.</p></div>
+    </section>
+
+    <!-- S8 -->
+    <section id="s8">
+      <div class="section-header">
+        <div class="section-icon">🔄</div>
+        <h2>Actualización del Sistema</h2>
+      </div>
+
+      <h3>Proceso Estándar de Actualización</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">Conectarse al servidor: <code>ssh fdiaz@158.220.115.192</code></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">Hacer backup: <code>docker compose exec -T postgres pg_dump -U efc_user efc_financial &gt; backup_pre_update.sql</code></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">Obtener cambios: <code>git pull origin main</code></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">Rebuild: <code>docker compose -f docker-compose.prod.yml build</code></div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">Redeploy: <code>docker compose -f docker-compose.prod.yml up -d</code></div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-content">Verificar: <code>curl https://eeff.efc.com.pe/health</code></div></div>
+      </div>
+
+      <h3>Rollback de Emergencia</h3>
+      <pre><span class="comment"># Si la actualización falla — ver imágenes disponibles</span>
+<span class="cmd-blue">docker images | grep efc</span>
+
+<span class="comment"># Volver a versión anterior etiquetada</span>
+<span class="cmd-green">docker compose -f docker-compose.prod.yml stop backend</span>
+<span class="cmd-green">docker tag efc-financial-model-backend:backup efc-financial-model-backend:latest</span>
+<span class="cmd-green">docker compose -f docker-compose.prod.yml up -d backend</span></pre>
+    </section>
+
+    <!-- S9 -->
+    <section id="s9">
+      <div class="section-header">
+        <div class="section-icon">🔧</div>
+        <h2>Resolución de Problemas</h2>
+      </div>
+
+      <div class="trouble-card">
+        <div class="trouble-header"><span class="trouble-icon">🔴</span><span class="trouble-title">El sitio no carga — 502 Bad Gateway</span></div>
+        <div class="trouble-body">
+          <pre><span class="cmd-blue">docker compose -f docker-compose.prod.yml ps</span>
+<span class="cmd-green">docker compose -f docker-compose.prod.yml restart backend</span>
+<span class="cmd-blue">docker compose -f docker-compose.prod.yml logs --tail=50 backend</span></pre>
+          <p>Causas comunes:</p>
+          <div class="trouble-causes">
+            <div class="trouble-cause">Archivo <code>.env</code> no configurado o con errores</div>
+            <div class="trouble-cause"><code>DATABASE_URL</code> incorrecta — PostgreSQL no conecta</div>
+            <div class="trouble-cause">Puerto 8001 ocupado por otro proceso</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trouble-card">
+        <div class="trouble-header"><span class="trouble-icon">🔐</span><span class="trouble-title">Login con Microsoft no funciona</span></div>
+        <div class="trouble-body">
+          <p>Verificar:</p>
+          <div class="trouble-causes">
+            <div class="trouble-cause"><code>MICROSOFT_CLIENT_ID/SECRET/TENANT_ID</code> en <code>.env</code> son correctos</div>
+            <div class="trouble-cause">La URL <code>https://eeff.efc.com.pe</code> está en los Redirect URIs de Azure AD</div>
+            <div class="trouble-cause">El certificado SSL es válido: <code>curl -I https://eeff.efc.com.pe</code></div>
+          </div>
+          <pre><span class="cmd-blue">docker compose -f docker-compose.prod.yml logs backend \
+  | grep -i "microsoft\|azure\|oauth\|auth"</span></pre>
+        </div>
+      </div>
+
+      <div class="trouble-card">
+        <div class="trouble-header"><span class="trouble-icon">🤖</span><span class="trouble-title">El OCR con Claude no funciona</span></div>
+        <div class="trouble-body">
+          <pre><span class="comment"># Verificar estado de la API key</span>
+<span class="cmd-blue">curl https://eeff.efc.com.pe/api/ocr/status</span>
+<span class="comment"># Debe retornar: {"available": true}</span>
+
+<span class="comment"># Si retorna false, verificar key en .env</span>
+<span class="cmd-blue">docker compose exec backend node -e "console.log(process.env.ANTHROPIC_API_KEY?.substring(0,12))"</span></pre>
+        </div>
+      </div>
+
+      <div class="trouble-card">
+        <div class="trouble-header"><span class="trouble-icon">💬</span><span class="trouble-title">Chat de IA responde muy lento (&gt;30s)</span></div>
+        <div class="trouble-body">
+          <p>El tiempo típico es 5–15s por mensaje. Si supera 30s puede haber rate limiting.</p>
+          <pre><span class="cmd-blue">docker compose exec backend curl -s \
+  https://api.anthropic.com/v1/models \
+  -H "x-api-key: $ANTHROPIC_API_KEY" | head -c 100</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- S10 -->
+    <section id="s10">
+      <div class="section-header">
+        <div class="section-icon">🚨</div>
+        <h2>Procedimientos de Emergencia</h2>
+      </div>
+      <div class="emergency-grid">
+        <div class="emergency-card">
+          <div class="em-title">🔴 Caída Total del Servicio</div>
+          <ol>
+            <li>Verificar: <code>ping 158.220.115.192</code></li>
+            <li>Conectarse: <code>ssh fdiaz@158.220.115.192</code></li>
+            <li><code>systemctl status docker</code></li>
+            <li><code>sudo systemctl restart docker</code></li>
+            <li><code>docker compose -f docker-compose.prod.yml up -d</code></li>
+            <li><code>curl https://eeff.efc.com.pe/health</code></li>
+          </ol>
+        </div>
+        <div class="emergency-card">
+          <div class="em-title">💾 Pérdida de Datos</div>
+          <ol>
+            <li>Verificar volumen: <code>docker volume ls | grep pgdata</code></li>
+            <li>Si existe, solo reiniciar: <code>docker compose up -d postgres</code></li>
+            <li>Si no existe, restaurar: <code>cat ~/backups/efc_YYYYMMDD.sql.gz | gunzip | docker compose exec -T postgres psql -U efc_user efc_financial</code></li>
+          </ol>
+        </div>
+        <div class="emergency-card">
+          <div class="em-title">🔑 Credenciales Comprometidas</div>
+          <ol>
+            <li>Revocar API key en <code>console.anthropic.com</code></li>
+            <li>Revocar client secret en Azure AD portal</li>
+            <li>Generar nuevo: <code>openssl rand -hex 32</code></li>
+            <li>Actualizar <code>.env</code> con nuevas credenciales</li>
+            <li><code>docker compose restart backend</code></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- S11 -->
+    <section id="s11">
+      <div class="section-header">
+        <div class="section-icon">🪟</div>
+        <h2>Configuración de Azure AD</h2>
+      </div>
+
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">Ir a <strong>portal.azure.com</strong> → Azure Active Directory → App registrations → New registration</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">Nombre: <code>EFC Financial Model</code> · Tipo: <em>Accounts in this organizational directory only</em> · Redirect URI: <code>https://eeff.efc.com.pe</code> (SPA)</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">En <strong>Authentication</strong> → Redirect URIs, agregar: <code>https://eeff.efc.com.pe</code> y <code>https://eeff.efc.com.pe/</code></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">En <strong>API permissions</strong> agregar: <code>Microsoft Graph → User.Read</code> (delegated) + <code>profile</code> + <code>email</code> → Grant admin consent</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">En <strong>Certificates &amp; secrets</strong> → New client secret → copiar el valor al <code>.env</code></div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-content">Copiar el <strong>Application (client) ID</strong> y <strong>Directory (tenant) ID</strong> desde Overview al <code>.env</code></div></div>
+      </div>
+    </section>
+
+    <!-- S12 -->
+    <section id="s12">
+      <div class="section-header">
+        <div class="section-icon">✅</div>
+        <h2>Checklist de Entrega Final</h2>
+      </div>
+
+      <div class="checklist-section">
+        <div class="checklist-header"><h4>🖥️ Infraestructura</h4></div>
+        <div class="checklist-body">
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Servidor VPS provisionado (Ubuntu 22.04 LTS)</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Docker y Docker Compose instalados y verificados</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">DNS configurado: eeff.efc.com.pe → 158.220.115.192</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Certificado SSL activo (Let's Encrypt via Traefik)</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Puertos 80 y 443 abiertos en firewall del servidor</div></div>
+        </div>
+      </div>
+
+      <div class="checklist-section">
+        <div class="checklist-header"><h4>🔑 Configuración</h4></div>
+        <div class="checklist-body">
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Archivo <code>.env</code> creado con todas las variables</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text"><code>ANTHROPIC_API_KEY</code> válida y con créditos disponibles</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Azure AD App Registration configurada con Redirect URIs</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text"><code>SESSION_SECRET</code> generado con 64+ caracteres aleatorios</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text"><code>.env</code> con permisos 600 (<code>chmod 600 .env</code>)</div></div>
+        </div>
+      </div>
+
+      <div class="checklist-section">
+        <div class="checklist-header"><h4>🚀 Despliegue y Funcionamiento</h4></div>
+        <div class="checklist-body">
+          <div class="check-item"><div class="check-box"></div><div class="check-text"><code>docker compose up -d</code> exitoso — 4 contenedores running</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Health check responde: <code>{"status":"ok","db":"connected"}</code></div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Login con Microsoft funciona con cuenta @efc.com.pe</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Upload de PDF y procesamiento OCR funcionando</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Generación de reporte GS PWM 9 pilares correcta</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Chat con IA responde y hace streaming de tokens</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Exportación a PDF funciona correctamente</div></div>
+        </div>
+      </div>
+
+      <div class="checklist-section">
+        <div class="checklist-header"><h4>💾 Datos y Operaciones</h4></div>
+        <div class="checklist-body">
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Estados financieros 2021–2024 cargados para EFC SAC</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Cron de backup diario configurado a las 2:00 AM</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Primer backup manual creado y restauración verificada</div></div>
+        </div>
+      </div>
+
+      <div class="checklist-section">
+        <div class="checklist-header"><h4>📦 Entrega al Cliente</h4></div>
+        <div class="checklist-body">
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Manual de usuario entregado a analistas financieros</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Documento de arquitectura entregado al equipo de TI</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Credenciales de administrador entregadas de forma segura</div></div>
+          <div class="check-item"><div class="check-box"></div><div class="check-text">Capacitación al equipo realizada</div></div>
+        </div>
+      </div>
+
+      <h3>Contactos de Soporte</h3>
+      <div class="contact-grid">
+        <div class="contact-card"><div class="contact-service">Claude AI (Anthropic)</div><div class="contact-url">console.anthropic.com</div></div>
+        <div class="contact-card"><div class="contact-service">Microsoft Azure AD</div><div class="contact-url">portal.azure.com</div></div>
+        <div class="contact-card"><div class="contact-service">Servidor VPS</div><div class="contact-url">fdiaz@158.220.115.192</div></div>
+        <div class="contact-card"><div class="contact-service">Documentación Traefik</div><div class="contact-url">doc.traefik.io</div></div>
+      </div>
+    </section>
+
+  </div><!-- /content-area -->
+
+  <div class="footer">
+    Guía de Despliegue y Operaciones · <span>EFC Financial Model v2.0</span> · Marzo 2026 · Equipo de Desarrollo EFC SAC
+  </div>
+</div><!-- /main-content -->
+</div><!-- /page-wrap -->
+</body>
+</html>

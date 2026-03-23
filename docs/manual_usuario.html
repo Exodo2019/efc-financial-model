@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de Usuario — EFC Financial Model</title>
+<style>
+  :root {
+    --navy: #0f1e36;
+    --navy-mid: #1a2f4e;
+    --gold: #C9A84C;
+    --gold-light: #e8c96d;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --bg-code: #f1f5f9;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    background: #f8fafc;
+  }
+  .page-wrap { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .toc-sidebar {
+    width: 265px;
+    flex-shrink: 0;
+    background: var(--navy);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 0 0 2rem;
+  }
+  .toc-brand {
+    padding: 1.5rem 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 0.5rem;
+  }
+  .toc-brand .badge {
+    display: inline-block;
+    background: #10b981;
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .toc-brand h2 { color: white; font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .toc-brand p { color: rgba(255,255,255,0.45); font-size: 11px; margin-top: 3px; }
+  .toc-nav { padding: 0.5rem 0.75rem; }
+  .toc-section-label { padding: 10px 10px 4px; color: rgba(255,255,255,0.25); font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+  .toc-nav a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 10px; color: rgba(255,255,255,0.6);
+    text-decoration: none; font-size: 12px; border-radius: 6px;
+    transition: all 0.15s; margin-bottom: 1px;
+  }
+  .toc-nav a:hover { background: rgba(255,255,255,0.07); color: white; }
+  .toc-nav a .icon { font-size: 14px; width: 20px; text-align: center; flex-shrink: 0; }
+
+  /* ── Main ── */
+  .main-content { flex: 1; min-width: 0; }
+
+  /* ── Header ── */
+  .doc-header {
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 60%, #0f1e36 100%);
+    padding: 3rem 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .doc-header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%);
+  }
+  .doc-type {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.4);
+    color: #6ee7b7; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 20px; margin-bottom: 1rem;
+  }
+  .doc-header h1 { color: white; font-size: 2rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+  .doc-header .subtitle { color: rgba(255,255,255,0.55); font-size: 14px; margin-bottom: 2rem; }
+  .doc-meta { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-item .label { color: rgba(255,255,255,0.35); font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .meta-item .value { color: rgba(255,255,255,0.85); font-size: 13px; font-weight: 500; }
+
+  /* ── Content ── */
+  .content-area { padding: 2.5rem 3rem; max-width: 960px; }
+  section { margin-bottom: 3.5rem; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 1.5rem; padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #064e3b, #065f46);
+    color: #6ee7b7; border-radius: 9px; font-size: 18px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .section-header h2 { font-size: 1.25rem; font-weight: 700; color: var(--navy); }
+
+  h3 {
+    font-size: 1rem; font-weight: 700; color: var(--navy);
+    margin: 1.5rem 0 0.75rem; padding-left: 0.75rem;
+    border-left: 3px solid var(--green);
+  }
+  h4 { font-size: 0.875rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 1.25rem 0 0.5rem; }
+  p { margin-bottom: 0.75rem; }
+  ul, ol { padding-left: 1.5rem; margin-bottom: 0.75rem; }
+  li { margin-bottom: 5px; font-size: 13.5px; }
+  strong { font-weight: 700; color: var(--navy); }
+
+  /* ── Capability cards ── */
+  .cap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 1rem 0; }
+  .cap-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .cap-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+  .cap-title { font-weight: 700; font-size: 13px; color: var(--navy); margin-bottom: 2px; }
+  .cap-desc { font-size: 11.5px; color: var(--text-muted); }
+
+  /* ── Steps ── */
+  .steps { display: flex; flex-direction: column; gap: 10px; margin: 1rem 0; }
+  .step {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: white; border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+  }
+  .step-num {
+    width: 28px; height: 28px; background: var(--navy); color: var(--gold);
+    border-radius: 50%; font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .step-content { flex: 1; font-size: 13.5px; padding-top: 3px; }
+
+  /* ── UI mockup ── */
+  .ui-mock {
+    background: #0f1e36;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 1rem 0;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .ui-mock-bar {
+    background: rgba(255,255,255,0.05);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .ui-mock-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .ui-mock-title { color: rgba(255,255,255,0.4); font-size: 11px; margin-left: 6px; }
+  .ui-mock-body { padding: 1.25rem 1.5rem; }
+  .ui-mock-body pre {
+    color: #94a3b8;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 11.5px;
+    line-height: 1.7;
+    white-space: pre;
+    margin: 0;
+    overflow-x: auto;
+  }
+  .ui-mock-body pre .gold { color: #C9A84C; }
+  .ui-mock-body pre .green { color: #34d399; }
+  .ui-mock-body pre .white { color: #f1f5f9; }
+  .ui-mock-body pre .red { color: #f87171; }
+  .ui-mock-body pre .amber { color: #fbbf24; }
+  .ui-mock-body pre .blue { color: #67e8f9; }
+  .ui-mock-body pre .dim { color: rgba(148,163,184,0.4); }
+
+  /* ── Note / tip box ── */
+  .note {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 14px; border-radius: 8px; margin: 1rem 0;
+    font-size: 13px;
+  }
+  .note.info { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .note.info .note-icon { color: #2563eb; font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .note.tip { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .note.tip .note-icon { color: #16a34a; font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .note.warn { background: #fffbeb; border: 1px solid #fde68a; }
+  .note.warn .note-icon { color: #d97706; font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .note p { margin: 0; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { background: var(--navy); }
+  thead th { color: var(--gold); font-weight: 600; padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 9px 14px; }
+  code { background: var(--bg-code); color: #c7254e; padding: 1px 6px; border-radius: 4px; font-size: 12px; font-family: monospace; }
+
+  /* ── Score table ── */
+  .score-row td:nth-child(3) { font-weight: 600; }
+  .score-ex { color: #059669; }
+  .score-bu { color: #C9A84C; }
+  .score-re { color: #d97706; }
+  .score-de { color: #ea580c; }
+  .score-cr { color: #dc2626; }
+
+  /* ── Command grid ── */
+  .cmd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 1rem 0; }
+  .cmd-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: default;
+  }
+  .cmd-tag { background: var(--navy); color: var(--gold); font-family: monospace; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; flex-shrink: 0; }
+  .cmd-desc { font-size: 12px; color: var(--text-muted); }
+
+  /* ── Model cards ── */
+  .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin: 1rem 0; }
+  .model-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+    border-top: 3px solid var(--navy);
+  }
+  .model-card .model-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .model-num { width: 28px; height: 28px; background: var(--navy); color: var(--gold); border-radius: 6px; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .model-name { font-weight: 700; font-size: 13px; color: var(--navy); }
+  .model-cmd-badge { background: var(--bg-code); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; font-family: monospace; font-size: 10px; font-weight: 700; color: var(--navy); margin-left: auto; }
+  .model-body { font-size: 12px; color: var(--text-muted); }
+  .model-body p { margin-bottom: 3px; }
+  .model-body strong { color: var(--text); }
+
+  /* ── Pilar cards ── */
+  .pillar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 1rem 0; }
+  .pillar-card {
+    background: white; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .pillar-num { width: 32px; height: 32px; background: linear-gradient(135deg,#064e3b,#065f46); color: #6ee7b7; border-radius: 8px; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .pillar-title { font-weight: 700; font-size: 13px; color: var(--navy); margin-bottom: 3px; }
+  .pillar-desc { font-size: 11.5px; color: var(--text-muted); }
+
+  /* ── FAQ ── */
+  .faq-item { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-bottom: 10px; }
+  .faq-q { font-weight: 700; font-size: 13.5px; color: var(--navy); margin-bottom: 6px; display: flex; gap: 8px; align-items: flex-start; }
+  .faq-q::before { content: 'P'; background: var(--navy); color: var(--gold); width: 20px; height: 20px; border-radius: 4px; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .faq-a { font-size: 13px; color: var(--text-muted); padding-left: 28px; }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; padding: 0; margin: 0.75rem 0; }
+  .checklist li { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: '☐'; color: var(--text-muted); flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Footer ── */
+  .footer { margin-top: 3rem; padding: 1.5rem 3rem; background: var(--navy); color: rgba(255,255,255,0.4); font-size: 11px; text-align: center; }
+  .footer span { color: #6ee7b7; }
+
+  @media (max-width: 768px) {
+    .toc-sidebar { display: none; }
+    .doc-header { padding: 2rem 1.5rem; }
+    .content-area { padding: 1.5rem; }
+  }
+  @media print {
+    .toc-sidebar { display: none; }
+    body { background: white; }
+    .content-area { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<!-- ── SIDEBAR ── -->
+<nav class="toc-sidebar">
+  <div class="toc-brand">
+    <div class="badge">Manual de Usuario</div>
+    <h2>EFC Financial Model</h2>
+    <p>Guía para Analistas · v2.0</p>
+  </div>
+  <div class="toc-nav">
+    <div class="toc-section-label">Secciones</div>
+    <a href="#s1"><span class="icon">📖</span> Introducción</a>
+    <a href="#s2"><span class="icon">🔐</span> Acceso al Sistema</a>
+    <a href="#s3"><span class="icon">🧭</span> Navegación</a>
+    <a href="#s4"><span class="icon">📊</span> Dashboard</a>
+    <a href="#s5"><span class="icon">📤</span> Carga de Datos</a>
+    <a href="#s6"><span class="icon">🏆</span> Diagnóstico GS PWM</a>
+    <a href="#s7"><span class="icon">📋</span> Estados Financieros</a>
+    <a href="#s8"><span class="icon">🔮</span> Proyecciones</a>
+    <a href="#s9"><span class="icon">📐</span> 14 Modelos</a>
+    <a href="#s10"><span class="icon">🤖</span> Chat IA</a>
+    <a href="#s11"><span class="icon">⚙️</span> Administración</a>
+    <a href="#s12"><span class="icon">❓</span> FAQ</a>
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<div class="main-content">
+
+  <div class="doc-header">
+    <div class="doc-type">📘 Manual de Usuario</div>
+    <h1>Manual de Usuario</h1>
+    <p class="subtitle">EFC Financial Model — Plataforma de Análisis Financiero Goldman Sachs PWM</p>
+    <div class="doc-meta">
+      <div class="meta-item"><span class="label">Versión</span><span class="value">2.0</span></div>
+      <div class="meta-item"><span class="label">Fecha</span><span class="value">Marzo 2026</span></div>
+      <div class="meta-item"><span class="label">Audiencia</span><span class="value">Analistas · Gerencia EFC SAC</span></div>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- S1 -->
+    <section id="s1">
+      <div class="section-header">
+        <div class="section-icon">📖</div>
+        <h2>Introducción</h2>
+      </div>
+      <p><strong>EFC Financial Model</strong> es una plataforma web profesional que analiza los estados financieros de <strong>EFC SAC</strong> (ejercicios 2021–2024) utilizando los mismos modelos y metodologías de <strong>Goldman Sachs Private Wealth Management</strong>.</p>
+
+      <div class="cap-grid">
+        <div class="cap-card"><div class="cap-icon">📊</div><div><div class="cap-title">Dashboard KPI</div><div class="cap-desc">Vista consolidada con alertas automáticas y sparklines</div></div></div>
+        <div class="cap-card"><div class="cap-icon">📄</div><div><div class="cap-title">Ingesta de Datos</div><div class="cap-desc">Carga PDF con OCR IA o entrada manual validada</div></div></div>
+        <div class="cap-card"><div class="cap-icon">🏆</div><div><div class="cap-title">Diagnóstico GS PWM</div><div class="cap-desc">9 pilares con Health Score 0–100</div></div></div>
+        <div class="cap-card"><div class="cap-icon">📐</div><div><div class="cap-title">14 Modelos Financieros</div><div class="cap-desc">DCF, Altman, EVA, Monte Carlo y 10 más</div></div></div>
+        <div class="cap-card"><div class="cap-icon">🤖</div><div><div class="cap-title">IA Conversacional</div><div class="cap-desc">Chat con analista financiero Claude AI</div></div></div>
+        <div class="cap-card"><div class="cap-icon">🔮</div><div><div class="cap-title">Proyecciones 5 años</div><div class="cap-desc">Escenarios y tablas de sensibilidad 5×5</div></div></div>
+      </div>
+
+      <div class="note info">
+        <span class="note-icon">🌐</span>
+        <p><strong>URL de acceso:</strong> <code>https://eeff.efc.com.pe</code> — Requiere cuenta corporativa @efc.com.pe</p>
+      </div>
+    </section>
+
+    <!-- S2 -->
+    <section id="s2">
+      <div class="section-header">
+        <div class="section-icon">🔐</div>
+        <h2>Acceso al Sistema</h2>
+      </div>
+
+      <h3>2.1 Inicio de Sesión</h3>
+      <div class="ui-mock">
+        <div class="ui-mock-bar">
+          <div class="ui-mock-dot" style="background:#ef4444"></div>
+          <div class="ui-mock-dot" style="background:#f59e0b"></div>
+          <div class="ui-mock-dot" style="background:#10b981"></div>
+          <span class="ui-mock-title">eeff.efc.com.pe — Login</span>
+        </div>
+        <div class="ui-mock-body">
+          <pre>
+                 <span class="gold">◆  EFC Financial Model</span>
+                 Goldman Sachs PWM · Análisis Financiero
+
+  ┌──────────────────────────────────────────────────┐
+  │  <span class="white">⊞  Iniciar sesión con Microsoft</span>                │
+  └──────────────────────────────────────────────────┘
+
+         <span class="dim">Solo cuentas @efc.com.pe tienen acceso</span></pre>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">Abrir <code>https://eeff.efc.com.pe</code> en su navegador</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">Hacer clic en <strong>"Iniciar sesión con Microsoft"</strong></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">Ingresar su email corporativo <code>nombre@efc.com.pe</code></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">Ingresar su contraseña de Microsoft 365</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">Aprobar la autenticación de dos factores (MFA) si se solicita</div></div>
+      </div>
+
+      <div class="note warn">
+        <span class="note-icon">⚠️</span>
+        <p>Solo cuentas con dominio <code>@efc.com.pe</code> tienen acceso. Si recibe un error, contacte al administrador.</p>
+      </div>
+
+      <h3>2.2 Roles de Usuario</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rol</th><th>Capacidades</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Analista</strong></td><td>Ver dashboard · subir datos · generar análisis · chat IA · exportar PDF</td></tr>
+            <tr><td><strong>Administrador</strong></td><td>Todo lo anterior + gestionar usuarios + crear empresas</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-muted" style="font-size:12px">La sesión expira automáticamente después de <strong>7 días</strong> de inactividad.</p>
+    </section>
+
+    <!-- S3 -->
+    <section id="s3">
+      <div class="section-header">
+        <div class="section-icon">🧭</div>
+        <h2>Navegación Principal</h2>
+      </div>
+      <div class="ui-mock">
+        <div class="ui-mock-bar">
+          <div class="ui-mock-dot" style="background:#ef4444"></div>
+          <div class="ui-mock-dot" style="background:#f59e0b"></div>
+          <div class="ui-mock-dot" style="background:#10b981"></div>
+          <span class="ui-mock-title">Sidebar de Navegación</span>
+        </div>
+        <div class="ui-mock-body">
+          <pre>
+  <span class="gold">◆  EFC Financial Model</span>
+  <span class="dim">══════════════════════</span>
+
+  <span class="white">⊞  Dashboard</span>        <span class="dim">← Vista general KPIs</span>
+  <span class="white">↑  Cargar Datos</span>     <span class="dim">← Subir PDFs o entrada manual</span>
+  <span class="white">📋 Diagnóstico</span>      <span class="dim">← Reporte GS PWM 9 pilares</span>
+  <span class="white">📊 Financieros</span>      <span class="dim">← Estados financieros</span>
+  <span class="white">🔮 Proyecciones</span>     <span class="dim">← Proyecciones 5 años</span>
+  <span class="white">✦  Modelos</span>          <span class="dim">← 14 modelos financieros</span>
+  <span class="white">🤖 Chat IA</span>          <span class="dim">← Agente conversacional</span>
+  <span class="dim">──────────────────────</span>
+  <span class="amber">⚙  Admin</span>            <span class="dim">← Solo administradores</span>
+  <span class="dim">[◀ Colapsar]</span></pre>
+        </div>
+      </div>
+      <div class="note tip">
+        <span class="note-icon">💡</span>
+        <p>El menú lateral puede <strong>colapsarse</strong> con el botón ◀ para ampliar el área de trabajo en pantallas pequeñas.</p>
+      </div>
+    </section>
+
+    <!-- S4 -->
+    <section id="s4">
+      <div class="section-header">
+        <div class="section-icon">📊</div>
+        <h2>Dashboard Principal</h2>
+      </div>
+      <p>El Dashboard muestra un resumen ejecutivo con los indicadores más importantes de EFC SAC.</p>
+
+      <h3>4.1 Tarjetas KPI con Sparklines</h3>
+      <div class="ui-mock">
+        <div class="ui-mock-bar"><div class="ui-mock-dot" style="background:#ef4444"></div><div class="ui-mock-dot" style="background:#f59e0b"></div><div class="ui-mock-dot" style="background:#10b981"></div><span class="ui-mock-title">Dashboard — KPI Cards</span></div>
+        <div class="ui-mock-body"><pre>
+  <span class="dim">┌────────────────────┬────────────────────┬────────────────────┐</span>
+  <span class="dim">│</span> <span class="white">TOTAL ACTIVOS</span>      <span class="dim">│</span> <span class="white">PATRIMONIO</span>         <span class="dim">│</span> <span class="white">VENTAS</span>             <span class="dim">│</span>
+  <span class="dim">│</span> <span class="gold">S/ 5.24M</span>  <span class="green">↑</span>       <span class="dim">│</span> <span class="gold">S/ 3.14M</span>  <span class="green">↑</span>       <span class="dim">│</span> <span class="gold">S/ 8.2M</span>  <span class="green">↑</span>        <span class="dim">│</span>
+  <span class="dim">│</span> <span class="blue">〜〜〜⟋</span>             <span class="dim">│</span> <span class="blue">〜〜〜⟋</span>             <span class="dim">│</span> <span class="blue">〜〜〜⟋</span>            <span class="dim">│</span>
+  <span class="dim">├────────────────────┼────────────────────┼────────────────────┤</span>
+  <span class="dim">│</span> <span class="white">EBITDA</span>             <span class="dim">│</span> <span class="white">ROE</span>                <span class="dim">│</span> <span class="white">DEUDA/PATRIMONIO</span>   <span class="dim">│</span>
+  <span class="dim">│</span> <span class="gold">S/ 1.1M</span>   <span class="green">↑</span>       <span class="dim">│</span> <span class="gold">18.4%</span>    <span class="green">↑</span>       <span class="dim">│</span> <span class="gold">0.67x</span>   <span class="green">↑</span>        <span class="dim">│</span>
+  <span class="dim">│</span> 28.1% margen neto  <span class="dim">│</span> <span class="blue">〜〜〜⟋</span>             <span class="dim">│</span> <span class="blue">〜〜〜⟋</span>            <span class="dim">│</span>
+  <span class="dim">└────────────────────┴────────────────────┴────────────────────┘</span></pre>
+        </div>
+      </div>
+
+      <h3>4.2 Panel de Alertas</h3>
+      <div class="ui-mock">
+        <div class="ui-mock-bar"><div class="ui-mock-dot" style="background:#ef4444"></div><div class="ui-mock-dot" style="background:#f59e0b"></div><div class="ui-mock-dot" style="background:#10b981"></div><span class="ui-mock-title">Panel de Alertas</span></div>
+        <div class="ui-mock-body"><pre>
+  <span class="amber">⚠ ALERTAS FINANCIERAS</span>        2 alertas activas
+
+  <span class="red">●  Altman Z-Score: 1.82 — Zona Gris (riesgo moderado)</span>
+  <span class="amber">●  Deuda/EBITDA: 3.4x — Por encima del umbral recomendado</span></pre>
+        </div>
+      </div>
+
+      <h3>4.3 Health Score</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Puntaje</th><th>Nivel</th><th>Indicador</th></tr></thead>
+          <tbody class="score-row">
+            <tr><td>85–100</td><td><strong class="score-ex">EXCELENTE</strong></td><td>🟢 Verde esmeralda</td></tr>
+            <tr><td>70–84</td><td><strong class="score-bu">BUENO</strong></td><td>🟡 Dorado</td></tr>
+            <tr><td>55–69</td><td><strong class="score-re">REGULAR</strong></td><td>🟡 Ámbar</td></tr>
+            <tr><td>40–54</td><td><strong class="score-de">DEFICIENTE</strong></td><td>🟠 Naranja</td></tr>
+            <tr><td>0–39</td><td><strong class="score-cr">CRÍTICO</strong></td><td>🔴 Rojo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- S5 -->
+    <section id="s5">
+      <div class="section-header">
+        <div class="section-icon">📤</div>
+        <h2>Carga de Estados Financieros</h2>
+      </div>
+
+      <h3>5.1 Subir PDF</h3>
+      <div class="ui-mock">
+        <div class="ui-mock-bar"><div class="ui-mock-dot" style="background:#ef4444"></div><div class="ui-mock-dot" style="background:#f59e0b"></div><div class="ui-mock-dot" style="background:#10b981"></div><span class="ui-mock-title">Upload de PDF</span></div>
+        <div class="ui-mock-body"><pre>
+  <span class="dim">┌──────────────────────────────────────────────────────┐</span>
+  <span class="dim">│</span>                                                      <span class="dim">│</span>
+  <span class="dim">│</span>         <span class="gold">📄  Arrastra tu PDF aquí</span>                   <span class="dim">│</span>
+  <span class="dim">│</span>         o haz clic para seleccionar                  <span class="dim">│</span>
+  <span class="dim">│</span>         Formatos: PDF · Máx. 50MB                    <span class="dim">│</span>
+  <span class="dim">│</span>                                                      <span class="dim">│</span>
+  <span class="dim">└──────────────────────────────────────────────────────┘</span>
+
+  <span class="green">✅  EFC_Balance_2024.pdf  — Procesado correctamente</span>
+  <span class="green">✅  EFC_EEFF_2023.pdf     — Procesado correctamente</span></pre>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">Ir a <strong>"Cargar Datos"</strong> en el menú lateral</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">Arrastrar el PDF al área marcada, o hacer clic para buscar el archivo</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">Esperar el procesamiento (5–30 segundos para PDFs textuales)</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">Verificar los datos extraídos en la vista previa</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">Hacer clic en <strong>"Guardar"</strong> para confirmar</div></div>
+      </div>
+      <div class="note tip"><span class="note-icon">💡</span><p>Si el PDF es escaneado (imagen), el sistema usará <strong>Claude AI OCR</strong> automáticamente. Este proceso puede tardar hasta 60 segundos.</p></div>
+
+      <h3>5.2 Entrada Manual — Validaciones en Tiempo Real</h3>
+      <div class="ui-mock">
+        <div class="ui-mock-bar"><div class="ui-mock-dot" style="background:#ef4444"></div><div class="ui-mock-dot" style="background:#f59e0b"></div><div class="ui-mock-dot" style="background:#10b981"></div><span class="ui-mock-title">Entrada Manual con Validaciones</span></div>
+        <div class="ui-mock-body"><pre>
+  <span class="white">BALANCE GENERAL — Año: [2024 ▼]</span>
+
+  ACTIVO                          PASIVO
+  Activo Corriente:  [2,100,000]  Pasivo Corriente:  [1,150,000]
+  Activo No Corr.:   [3,140,000]  Pasivo No Corr.:   [  950,000]
+  Total Activo:      [5,240,000]  Total Pasivo:      [2,100,000]
+                                  Patrimonio:        [3,140,000]
+                                  Total Pas+Pat:     [5,240,000]
+
+  <span class="green">✅ Identidad contable OK  (Activo = Pasivo + Patrimonio)</span>
+  <span class="green">✅ Utilidad Bruta consistente</span>
+  <span class="green">✅ EBITDA ≥ Utilidad Operativa</span></pre>
+        </div>
+      </div>
+      <div class="note warn"><span class="note-icon">⚠️</span><p>No podrá guardar hasta que las 3 validaciones sean correctas. Los errores se muestran en rojo con descripción detallada.</p></div>
+    </section>
+
+    <!-- S6 -->
+    <section id="s6">
+      <div class="section-header">
+        <div class="section-icon">🏆</div>
+        <h2>Reporte de Diagnóstico GS PWM</h2>
+      </div>
+      <p>El análisis más completo del sistema. Evalúa <strong>9 dimensiones</strong> críticas con el framework Goldman Sachs Private Wealth Management.</p>
+
+      <h3>Los 9 Pilares del Diagnóstico</h3>
+      <div class="pillar-grid">
+        <div class="pillar-card"><div class="pillar-num">1</div><div><div class="pillar-title">Análisis Patrimonial</div><div class="pillar-desc">Activos · Pasivos · Ratio apalancamiento · Net Worth</div></div></div>
+        <div class="pillar-card"><div class="pillar-num">2</div><div><div class="pillar-title">Flujo de Caja</div><div class="pillar-desc">CFO · DSCR · Tasa de ahorro · Conversión</div></div></div>
+        <div class="pillar-card"><div class="pillar-num">3</div><div><div class="pillar-title">Resiliencia</div><div class="pillar-desc">Meses de reserva · Meta 6 meses · Déficit/Superávit</div></div></div>
+        <div class="pillar-card"><div class="pillar-num">4</div><div><div class="pillar-title">Optimización de Deuda</div><div class="pillar-desc">Estrategia Avalanche/Snowball · Vencimientos CP/LP</div></div></div>
+        <div class="pillar-card"><div class="pillar-num">5</div><div><div class="pillar-title">Auditoría de Seguros</div><div class="pillar-desc">Brechas de cobertura · Coberturas recomendadas</div></div></div>
+        <div class="pillar-card"><div class="pillar-num">6</div><div><div class="pillar-title">Asignación de Activos</div><div class="pillar-desc">Actual vs. Target portfolio allocation</div></div></div>
+        <div class="pillar-card"><div class="pillar-num">7</div><div><div class="pillar-title">Proyección de Retiro</div><div class="pillar-desc">Forecast 5 años · Probabilidad Monte Carlo</div></div></div>
+        <div class="pillar-card"><div class="pillar-num">8</div><div><div class="pillar-title">Eficiencia Tributaria</div><div class="pillar-desc">Tasa efectiva vs. 29.5% Perú · Oportunidades</div></div></div>
+        <div class="pillar-card"><div class="pillar-num">9</div><div><div class="pillar-title">Arquitectura Sucesoria</div><div class="pillar-desc">Elementos requeridos · Urgencia de planificación</div></div></div>
+      </div>
+
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content">Ir a <strong>"Diagnóstico"</strong> en el menú lateral</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content">Verificar que haya datos cargados para al menos un año</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content">Hacer clic en <strong>"▶ Generar Diagnóstico"</strong></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content">Esperar 10–20 segundos mientras se calculan los 9 pilares</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content">Usar <strong>"📑 Exportar PDF"</strong> para descargar el reporte completo</div></div>
+      </div>
+    </section>
+
+    <!-- S7 -->
+    <section id="s7">
+      <div class="section-header">
+        <div class="section-icon">📋</div>
+        <h2>Estados Financieros</h2>
+      </div>
+      <p>La sección <strong>"Financieros"</strong> muestra los datos históricos 2021–2024 en seis pestañas:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pestaña</th><th>Contenido</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Balance General</strong></td><td>Tabla comparativa activos · pasivos · patrimonio por año</td></tr>
+            <tr><td><strong>Estado de Resultados</strong></td><td>Ventas · costos · márgenes · EBITDA · utilidad comparativos</td></tr>
+            <tr><td><strong>Flujo de Caja</strong></td><td>Flujo operativo · inversión · financiero por año</td></tr>
+            <tr><td><strong>Ratios Financieros</strong></td><td>Semáforo: 15 ratios con indicador verde/amarillo/rojo</td></tr>
+            <tr><td><strong>Capital de Trabajo</strong></td><td>CCC (DSO+DIO−DPO) · tabla sensibilidad caja liberada</td></tr>
+            <tr><td><strong>Calidad de Resultados</strong></td><td>CFO vs Utilidad Neta · Accruals ratio · Ratio conversión</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Semáforo de Ratios — Referencia</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Indicador</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td>● Verde</td><td>Ratio dentro del rango saludable — sin acción requerida</td></tr>
+            <tr><td>● Amarillo</td><td>Ratio en zona de precaución — monitorear</td></tr>
+            <tr><td>● Rojo</td><td>Ratio en zona crítica — requiere atención inmediata</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- S8 -->
+    <section id="s8">
+      <div class="section-header">
+        <div class="section-icon">🔮</div>
+        <h2>Proyecciones Financieras</h2>
+      </div>
+      <p>Modela el desempeño futuro bajo diferentes supuestos con un horizonte de hasta 5 años.</p>
+
+      <h3>8.1 Panel de Supuestos</h3>
+      <div class="ui-mock">
+        <div class="ui-mock-bar"><div class="ui-mock-dot" style="background:#ef4444"></div><div class="ui-mock-dot" style="background:#f59e0b"></div><div class="ui-mock-dot" style="background:#10b981"></div><span class="ui-mock-title">Parámetros de Proyección</span></div>
+        <div class="ui-mock-body"><pre>
+  Horizonte: <span class="gold">[5 años ▼]</span>   Año base: 2024
+
+  Crecimiento Ventas:  <span class="gold">[12%  ]</span> ◄── deslizador
+  Margen Bruto:        <span class="gold">[42%  ]</span> ◄── deslizador
+  Crecimiento Gastos:  <span class="gold">[8%   ]</span> ◄── deslizador
+  WACC:                <span class="gold">[10.5%]</span> ◄── deslizador
+
+              <span class="green">[ ▶ Generar Proyección ]</span></pre>
+        </div>
+      </div>
+
+      <h3>8.2 Tabla de Sensibilidad (Pestaña)</h3>
+      <div class="ui-mock">
+        <div class="ui-mock-bar"><div class="ui-mock-dot" style="background:#ef4444"></div><div class="ui-mock-dot" style="background:#f59e0b"></div><div class="ui-mock-dot" style="background:#10b981"></div><span class="ui-mock-title">Análisis de Sensibilidad EBITDA</span></div>
+        <div class="ui-mock-body"><pre>
+  SENSIBILIDAD EBITDA AÑO 5 (S/ miles)
+
+            <span class="dim">│ Mrg 32% │ Mrg 37% │ Mrg 42% │ 47%  │ 52%  │</span>
+  <span class="dim">──────────┼─────────┼─────────┼─────────┼──────┼──────│</span>
+  Crec.  4% <span class="dim">│</span>  1,250  <span class="dim">│</span>  1,480  <span class="dim">│</span>  1,710  <span class="dim">│</span>1,940 <span class="dim">│</span>2,170 <span class="dim">│</span>
+  Crec.  8% <span class="dim">│</span>  1,380  <span class="dim">│</span>  1,630  <span class="dim">│</span>  1,880  <span class="dim">│</span>2,130 <span class="dim">│</span>2,380 <span class="dim">│</span>
+  Crec. 12% <span class="dim">│</span>  1,520  <span class="dim">│</span>  1,800  <span class="dim">│</span> <span class="gold">[2,080]</span>  <span class="dim">│</span>2,360 <span class="dim">│</span>2,640 <span class="dim">│</span> ← Base
+  Crec. 16% <span class="dim">│</span>  1,680  <span class="dim">│</span>  1,990  <span class="dim">│</span>  2,300  <span class="dim">│</span>2,600 <span class="dim">│</span>2,910 <span class="dim">│</span>
+  Crec. 20% <span class="dim">│</span>  1,850  <span class="dim">│</span>  2,190  <span class="dim">│</span>  2,530  <span class="dim">│</span>2,870 <span class="dim">│</span>3,210 <span class="dim">│</span>
+
+  <span class="gold">[■] Base</span>  <span class="green">[■] Optimista</span>  <span class="red">[■] Pesimista</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- S9 -->
+    <section id="s9">
+      <div class="section-header">
+        <div class="section-icon">📐</div>
+        <h2>Modelos Financieros (14 Modelos)</h2>
+      </div>
+      <p>Sección <strong>"Modelos"</strong> — 14 modelos financieros profesionales precargados con datos reales de EFC SAC.</p>
+
+      <div class="model-grid">
+        <div class="model-card"><div class="model-header"><span class="model-num">1</span><span class="model-name">DCF</span><span class="model-cmd-badge">DCF</span></div><div class="model-body"><p><strong>¿Qué hace?</strong> Calcula el valor intrínseco de EFC usando flujos de caja descontados al WACC.</p><p><strong>Resultado:</strong> Rango de valoración Pesimista / Base / Optimista</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">2</span><span class="model-name">Comparable Companies</span><span class="model-cmd-badge">COMPS</span></div><div class="model-body"><p><strong>¿Qué hace?</strong> Valora EFC por múltiplos EV/EBITDA vs empresas comparables del sector Perú.</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">3</span><span class="model-name">Leveraged Buyout</span><span class="model-cmd-badge">LBO</span></div><div class="model-body"><p><strong>Resultado:</strong> TIR del equity · Múltiplo de inversión MoM · Precio mínimo de compra</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">4</span><span class="model-name">Monte Carlo</span><span class="model-cmd-badge">MONTE CARLO</span></div><div class="model-body"><p><strong>¿Qué hace?</strong> Simula 10,000 escenarios con variables aleatorias (ventas, costos, tipo de cambio).</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">5</span><span class="model-name">Black-Scholes</span><span class="model-cmd-badge">BLACK-SCHOLES</span></div><div class="model-body"><p><strong>Resultado:</strong> Prima de la opción · Delta · Gamma · Vega · Theta · Rho (Greeks)</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">6</span><span class="model-name">CAPM / Fama-French</span><span class="model-cmd-badge">CAPM</span></div><div class="model-body"><p><strong>Fórmula:</strong> Ke = Rf + β(Rm−Rf) + EMBI Perú. Calcula el WACC implícito de EFC.</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">7</span><span class="model-name">GS Private Wealth</span><span class="model-cmd-badge">GS PWM</span></div><div class="model-body"><p><strong>¿Qué hace?</strong> Diagnóstico integral de 9 pilares PWM con Health Score 0–100.</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">8</span><span class="model-name">DuPont Analysis</span><span class="model-cmd-badge">DUPONT</span></div><div class="model-body"><p><strong>Fórmula:</strong> ROE = Margen × Rotación Activos × Apalancamiento × Carga Fiscal × Cobertura Int.</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">9</span><span class="model-name">Economic Value Added</span><span class="model-cmd-badge">EVA</span></div><div class="model-body"><p><strong>Interpretación:</strong> EVA &gt; 0 = EFC crea valor · EVA &lt; 0 = EFC destruye valor</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">10</span><span class="model-name">Altman Z-Score</span><span class="model-cmd-badge">ALTMAN</span></div><div class="model-body"><p>Z' &gt; 2.9 = Zona Segura ✅ · 1.23&lt;Z'&lt;2.9 = Zona Gris ⚠️ · Z' &lt; 1.23 = Distress 🔴</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">11</span><span class="model-name">Balanced Scorecard</span><span class="model-cmd-badge">BSC</span></div><div class="model-body"><p>4 perspectivas: Financiera · Cliente · Procesos · Aprendizaje. KPIs con semáforo.</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">12</span><span class="model-name">Precedent Transactions</span><span class="model-cmd-badge">PRECEDENT</span></div><div class="model-body"><p>Valoración EFC usando múltiplos de transacciones M&amp;A en el sector industrial Perú.</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">13</span><span class="model-name">Value at Risk</span><span class="model-cmd-badge">VAR</span></div><div class="model-body"><p>VaR 95% = máxima pérdida esperada. CVaR = pérdida promedio en el peor 5% de casos.</p></div></div>
+        <div class="model-card"><div class="model-header"><span class="model-num">14</span><span class="model-name">Markowitz MPT</span><span class="model-cmd-badge">MARKOWITZ</span></div><div class="model-body"><p>Frontera eficiente + portafolio óptimo de mínima varianza para la asignación de activos.</p></div></div>
+      </div>
+    </section>
+
+    <!-- S10 -->
+    <section id="s10">
+      <div class="section-header">
+        <div class="section-icon">🤖</div>
+        <h2>Agente de IA — Chat Financiero</h2>
+      </div>
+      <p>Chat directo con un <strong>Senior Financial Analyst</strong> powered by <strong>Claude AI</strong>, con acceso completo a los datos de EFC SAC.</p>
+
+      <div class="ui-mock">
+        <div class="ui-mock-bar"><div class="ui-mock-dot" style="background:#ef4444"></div><div class="ui-mock-dot" style="background:#f59e0b"></div><div class="ui-mock-dot" style="background:#10b981"></div><span class="ui-mock-title">Chat IA — Agente Financiero</span></div>
+        <div class="ui-mock-body"><pre>
+  <span class="gold">✦ Agente de Análisis Financiero</span>   <span class="green">● Activo</span>   <span class="dim">[Limpiar]</span>
+  <span class="dim">Goldman Sachs PWM · 14 modelos · Powered by Claude AI</span>
+  <span class="dim">─────────────────────────────────────────────────────────</span>
+
+  🤖 Buenos días. Soy tu Senior Financial Analyst...
+     [tabla de 14 modelos disponibles]
+
+                            <span class="gold">Usuario:</span> ALTMAN Z-SCORE
+
+  🤖 Ejecutando Altman Z-Score para EFC SAC 2024...
+     Z' = 0.717×0.17 + 0.847×0.13 + 3.107×0.21 + ...
+     <span class="amber">Z' = 2.14 — ZONA GRIS ⚠️</span>
+     Recomendación: mejorar capital de trabajo...
+  <span class="dim">─────────────────────────────────────────────────────────</span>
+  <span class="dim">[ Escribe un modelo o pregunta financiera... ]  [▶]</span>
+  <span class="dim">Enter = enviar · Shift+Enter = nueva línea</span></pre>
+        </div>
+      </div>
+
+      <h3>Comandos de los 14 Modelos</h3>
+      <div class="cmd-grid">
+        <div class="cmd-card"><span class="cmd-tag">ALTMAN</span><span class="cmd-desc">Riesgo de quiebra</span></div>
+        <div class="cmd-card"><span class="cmd-tag">DUPONT</span><span class="cmd-desc">Descomposición ROE</span></div>
+        <div class="cmd-card"><span class="cmd-tag">EVA</span><span class="cmd-desc">Valor económico agregado</span></div>
+        <div class="cmd-card"><span class="cmd-tag">GS PWM</span><span class="cmd-desc">Diagnóstico 9 pilares</span></div>
+        <div class="cmd-card"><span class="cmd-tag">DCF</span><span class="cmd-desc">Valoración por flujos</span></div>
+        <div class="cmd-card"><span class="cmd-tag">COMPS</span><span class="cmd-desc">Análisis de comparables</span></div>
+        <div class="cmd-card"><span class="cmd-tag">LBO</span><span class="cmd-desc">Leveraged Buyout</span></div>
+        <div class="cmd-card"><span class="cmd-tag">MONTE CARLO</span><span class="cmd-desc">Simulación estocástica</span></div>
+        <div class="cmd-card"><span class="cmd-tag">BLACK-SCHOLES</span><span class="cmd-desc">Valoración opciones</span></div>
+        <div class="cmd-card"><span class="cmd-tag">CAPM</span><span class="cmd-desc">Costo de equity / WACC</span></div>
+        <div class="cmd-card"><span class="cmd-tag">BSC</span><span class="cmd-desc">Balanced Scorecard</span></div>
+        <div class="cmd-card"><span class="cmd-tag">PRECEDENT</span><span class="cmd-desc">Transacciones M&A</span></div>
+        <div class="cmd-card"><span class="cmd-tag">VAR</span><span class="cmd-desc">Value at Risk</span></div>
+        <div class="cmd-card"><span class="cmd-tag">MARKOWITZ</span><span class="cmd-desc">Portafolio óptimo</span></div>
+        <div class="cmd-card"><span class="cmd-tag">TODOS</span><span class="cmd-desc">Ejecuta los 14 en secuencia</span></div>
+        <div class="cmd-card"><span class="cmd-tag">DASHBOARD</span><span class="cmd-desc">Resumen de análisis</span></div>
+      </div>
+
+      <h3>Ejemplos de Preguntas en Lenguaje Natural</h3>
+      <ul>
+        <li><em>"¿Cuál es el riesgo de quiebra de EFC?"</em></li>
+        <li><em>"Compara el ROE de 2021 vs 2024"</em></li>
+        <li><em>"¿Qué recomiendas para mejorar el flujo de caja?"</em></li>
+        <li><em>"Calcula el valor de EFC con un WACC del 12%"</em></li>
+        <li><em>"¿Cuánto EVA genera EFC con su estructura actual?"</em></li>
+      </ul>
+      <div class="note tip"><span class="note-icon">💾</span><p>El historial del chat se guarda automáticamente en su navegador. Al regresar encontrará la conversación donde la dejó. Use <strong>"Limpiar"</strong> para reiniciar.</p></div>
+    </section>
+
+    <!-- S11 -->
+    <section id="s11">
+      <div class="section-header">
+        <div class="section-icon">⚙️</div>
+        <h2>Administración de Usuarios</h2>
+      </div>
+      <div class="note warn"><span class="note-icon">🔒</span><p>Esta sección es exclusiva para usuarios con rol <strong>Administrador</strong>.</p></div>
+
+      <div class="ui-mock" style="margin-top:1rem">
+        <div class="ui-mock-bar"><div class="ui-mock-dot" style="background:#ef4444"></div><div class="ui-mock-dot" style="background:#f59e0b"></div><div class="ui-mock-dot" style="background:#10b981"></div><span class="ui-mock-title">Panel de Administración</span></div>
+        <div class="ui-mock-body"><pre>
+  <span class="white">USUARIOS DEL SISTEMA</span>
+
+  USUARIO          EMAIL                    ROL       ESTADO
+  <span class="dim">─────────────────────────────────────────────────────────────</span>
+  María García     m.garcia@efc.com.pe      admin     <span class="green">✅ activo</span>
+  Juan Pérez       j.perez@efc.com.pe       analyst   <span class="green">✅ activo</span>
+  Ana Torres       a.torres@efc.com.pe      analyst   <span class="red">⛔ bloqueado</span>
+
+  [ Editar rol ]  [ Bloquear/Activar ]  [ Eliminar ]</pre>
+        </div>
+      </div>
+      <ul style="margin-top:1rem">
+        <li><strong>Cambiar rol:</strong> analyst ↔ admin</li>
+        <li><strong>Bloquear/Activar:</strong> Suspender o reactivar el acceso</li>
+        <li><strong>Eliminar:</strong> Eliminar permanentemente el registro del usuario</li>
+      </ul>
+    </section>
+
+    <!-- S12 -->
+    <section id="s12">
+      <div class="section-header">
+        <div class="section-icon">❓</div>
+        <h2>Preguntas Frecuentes</h2>
+      </div>
+
+      <div class="faq-item"><div class="faq-q">¿Por qué el PDF no se procesa correctamente?</div><div class="faq-a">Si el PDF es solo imágenes (escaneado), el sistema usará OCR automáticamente, lo cual tarda hasta 60 segundos. Si el error persiste, use la entrada manual.</div></div>
+      <div class="faq-item"><div class="faq-q">¿Los datos extraídos del PDF tienen errores. ¿Qué hago?</div><div class="faq-a">Puede editar los valores en la vista previa antes de guardar, o usar "Entrada Manual" para ingresar los datos correctos con validación en tiempo real.</div></div>
+      <div class="faq-item"><div class="faq-q">¿Con qué frecuencia debo actualizar los datos?</div><div class="faq-a">Se recomienda actualizar los estados financieros trimestralmente o al cierre de cada ejercicio fiscal con estados auditados.</div></div>
+      <div class="faq-item"><div class="faq-q">¿Los datos están seguros?</div><div class="faq-a">Sí. La plataforma usa HTTPS/TLS, autenticación Microsoft corporativa, y los datos se almacenan en servidor privado. Solo usuarios @efc.com.pe tienen acceso.</div></div>
+      <div class="faq-item"><div class="faq-q">¿Qué navegadores son compatibles?</div><div class="faq-a">Chrome 90+, Firefox 88+, Edge 90+, Safari 14+. Se recomienda Chrome para la mejor experiencia con las tablas y gráficos.</div></div>
+      <div class="faq-item"><div class="faq-q">¿Qué significa el Health Score?</div><div class="faq-a">Es una puntuación 0–100 calculada ponderando 6 dimensiones: Liquidez (15%) · Solvencia (20%) · Rentabilidad (20%) · Flujo de Caja (20%) · Eficiencia (10%) · Crecimiento (15%).</div></div>
+      <div class="faq-item"><div class="faq-q">¿Con qué datos trabaja el chat de IA?</div><div class="faq-a">El agente tiene acceso completo a todos los estados financieros cargados en la plataforma: Balance General, Estado de Resultados y Flujo de Caja para los años disponibles (2021–2024).</div></div>
+      <div class="faq-item"><div class="faq-q">¿Puedo exportar el análisis?</div><div class="faq-a">Sí. Desde el Diagnóstico GS PWM, haga clic en "📑 Exportar PDF" para descargar el reporte ejecutivo completo con todos los pilares y gráficos.</div></div>
+    </section>
+
+  </div><!-- /content-area -->
+
+  <div class="footer">
+    Manual de Usuario · <span>EFC Financial Model v2.0</span> · Marzo 2026 · Soporte: Equipo de TI EFC SAC
+  </div>
+</div><!-- /main-content -->
+</div><!-- /page-wrap -->
+</body>
+</html>

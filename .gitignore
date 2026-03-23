@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment variables — NEVER commit secrets
+.env
+.env.local
+.env.*.local
+backend-node/.env
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Build output
+frontend/dist/
+frontend/build/
+
+# Uploads
+backend-node/uploads/*
+!backend-node/uploads/.gitkeep
+tmp_pdfs/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Docker volumes
+pgdata/
+
+# Temp
+*.tmp
+*.temp

@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura del Sistema — EFC Financial Model</title>
+<style>
+  :root {
+    --navy: #0f1e36;
+    --navy-mid: #1a2f4e;
+    --gold: #C9A84C;
+    --gold-light: #e8c96d;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --bg-code: #f1f5f9;
+    --bg-note: #fef9ee;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    background: #f8fafc;
+  }
+
+  /* ── Layout ── */
+  .page-wrap { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar TOC ── */
+  .toc-sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--navy);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 0 0 2rem 0;
+  }
+  .toc-brand {
+    padding: 1.5rem 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 1rem;
+  }
+  .toc-brand .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .toc-brand h2 {
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .toc-brand p {
+    color: rgba(255,255,255,0.45);
+    font-size: 11px;
+    margin-top: 3px;
+  }
+  .toc-nav { padding: 0 0.75rem; }
+  .toc-nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 12px;
+    border-radius: 6px;
+    transition: all 0.15s;
+    margin-bottom: 1px;
+  }
+  .toc-nav a:hover { background: rgba(255,255,255,0.07); color: white; }
+  .toc-nav a .num {
+    width: 20px;
+    height: 20px;
+    background: rgba(201,168,76,0.15);
+    color: var(--gold);
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .toc-section-label {
+    padding: 12px 10px 4px;
+    color: rgba(255,255,255,0.25);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+
+  /* ── Main content ── */
+  .main-content { flex: 1; min-width: 0; }
+
+  /* ── Doc header ── */
+  .doc-header {
+    background: linear-gradient(135deg, var(--navy) 0%, #1e3a5f 100%);
+    padding: 3rem 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .doc-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+  }
+  .doc-header .doc-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  .doc-header h1 {
+    color: white;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  .doc-header .subtitle {
+    color: rgba(255,255,255,0.55);
+    font-size: 14px;
+    margin-bottom: 2rem;
+  }
+  .doc-meta {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-item .label { color: rgba(255,255,255,0.35); font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .meta-item .value { color: rgba(255,255,255,0.85); font-size: 13px; font-weight: 500; }
+  .meta-item .value.status-ok {
+    color: #34d399;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .meta-item .value.status-ok::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: #34d399;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 0 2px rgba(52,211,153,0.3);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 2px rgba(52,211,153,0.3); } 50% { box-shadow: 0 0 0 4px rgba(52,211,153,0.15); } }
+
+  /* ── Content sections ── */
+  .content-area { padding: 2.5rem 3rem; max-width: 960px; }
+
+  section { margin-bottom: 3.5rem; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-num {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    color: var(--navy);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 1.5rem 0 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--gold);
+  }
+  h4 {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 1.25rem 0 0.5rem;
+  }
+  p { margin-bottom: 0.75rem; color: var(--text); }
+
+  /* ── Arch diagram box ── */
+  .arch-diagram {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 1.75rem;
+    margin: 1.25rem 0;
+    overflow-x: auto;
+  }
+  .arch-diagram pre {
+    color: #94a3b8;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre;
+    margin: 0;
+  }
+  .arch-diagram pre .hl { color: var(--gold-light); }
+  .arch-diagram pre .hl2 { color: #67e8f9; }
+  .arch-diagram pre .hl3 { color: #86efac; }
+
+  /* ── Code block ── */
+  pre, .code-block {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-x: auto;
+    margin: 0.75rem 0 1rem;
+    border: 1px solid #334155;
+  }
+  code {
+    background: var(--bg-code);
+    color: #c7254e;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  }
+  pre code { background: none; color: inherit; padding: 0; border-radius: 0; font-size: inherit; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { background: var(--navy); }
+  thead th { color: var(--gold); font-weight: 600; padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 9px 14px; color: var(--text); vertical-align: top; }
+  td code { font-size: 11px; }
+  td.center { text-align: center; }
+  .badge-yes { color: #059669; font-weight: 600; }
+  .badge-no { color: #dc2626; }
+
+  /* ── Cards ── */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .card.gold-accent { border-top: 3px solid var(--gold); }
+  .card .card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 6px; }
+  .card .card-value { font-size: 20px; font-weight: 800; color: var(--navy); }
+  .card .card-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── Tech stack pills ── */
+  .stack-group { margin-bottom: 1.5rem; }
+  .stack-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 0.5rem; }
+  .stack-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid;
+  }
+  .pill.fe { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+  .pill.be { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+  .pill.infra { background: #fdf4ff; border-color: #e9d5ff; color: #7e22ce; }
+  .pill .version { opacity: 0.6; font-size: 10px; }
+
+  /* ── Security layers ── */
+  .security-stack { display: flex; flex-direction: column; gap: 0; margin: 1rem 0; }
+  .sec-layer {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    background: white;
+  }
+  .sec-layer:first-child { border-radius: 8px 8px 0 0; }
+  .sec-layer:last-child { border-bottom: 1px solid var(--border); border-radius: 0 0 8px 8px; }
+  .sec-num {
+    width: 26px; height: 26px;
+    background: var(--navy);
+    color: var(--gold);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .sec-content { flex: 1; }
+  .sec-title { font-weight: 700; font-size: 13px; color: var(--navy); margin-bottom: 2px; }
+  .sec-desc { font-size: 12px; color: var(--text-muted); }
+
+  /* ── API methods ── */
+  .method { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; }
+  .method.get { background: #dcfce7; color: #15803d; }
+  .method.post { background: #dbeafe; color: #1d4ed8; }
+  .method.patch { background: #fef3c7; color: #92400e; }
+  .method.delete { background: #fee2e2; color: #991b1b; }
+  .auth-badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+  .auth-none { background: #f1f5f9; color: var(--text-muted); }
+  .auth-analyst { background: #eff6ff; color: #1d4ed8; }
+  .auth-admin { background: #fef9ee; color: #b45309; }
+
+  /* ── Formula boxes ── */
+  .formula-box {
+    background: linear-gradient(135deg, #0f1e36 0%, #1a2f4e 100%);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+    border: 1px solid rgba(201,168,76,0.25);
+  }
+  .formula-box .formula-title {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 0.75rem;
+  }
+  .formula-box pre {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 12px;
+    padding: 0;
+    margin: 0;
+  }
+  .formula-box pre .var { color: #67e8f9; }
+  .formula-box pre .result { color: #86efac; font-weight: 600; }
+
+  /* ── ADR boxes ── */
+  .adr-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .adr-card h4 { margin: 0 0 6px 0; padding: 0; border: none; color: var(--navy); font-size: 13px; text-transform: none; letter-spacing: 0; }
+  .adr-card ul { padding-left: 1.2rem; }
+  .adr-card li { font-size: 12.5px; color: var(--text-muted); margin-bottom: 3px; }
+
+  /* ── Models table ── */
+  .model-num { width: 28px; height: 28px; background: var(--navy); color: var(--gold); border-radius: 6px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .model-cmd { background: var(--bg-code); color: var(--navy); border: 1px solid var(--border); padding: 1px 7px; border-radius: 4px; font-family: monospace; font-size: 11px; font-weight: 700; }
+
+  /* ── Utility ── */
+  ul, ol { padding-left: 1.5rem; margin-bottom: 0.75rem; }
+  li { margin-bottom: 4px; color: var(--text); font-size: 13.5px; }
+  strong { font-weight: 700; color: var(--navy); }
+  .text-muted { color: var(--text-muted); font-size: 12px; }
+  .divider { height: 1px; background: var(--border); margin: 2rem 0; }
+  .footer { margin-top: 3rem; padding: 1.5rem 3rem; background: var(--navy); color: rgba(255,255,255,0.4); font-size: 11px; text-align: center; }
+  .footer span { color: var(--gold); }
+
+  /* ── Print ── */
+  @media print {
+    .toc-sidebar { display: none; }
+    .doc-header { background: var(--navy) !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    body { background: white; }
+    .content-area { padding: 1.5rem; }
+  }
+  @media (max-width: 768px) {
+    .toc-sidebar { display: none; }
+    .doc-header { padding: 2rem 1.5rem; }
+    .content-area { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<!-- ── SIDEBAR ── -->
+<nav class="toc-sidebar">
+  <div class="toc-brand">
+    <div class="badge">Arquitectura</div>
+    <h2>EFC Financial Model</h2>
+    <p>Documento Técnico v2.0</p>
+  </div>
+  <div class="toc-nav">
+    <div class="toc-section-label">Contenido</div>
+    <a href="#s1"><span class="num">1</span> Resumen Ejecutivo</a>
+    <a href="#s2"><span class="num">2</span> Visión General</a>
+    <a href="#s3"><span class="num">3</span> Stack Tecnológico</a>
+    <a href="#s4"><span class="num">4</span> Componentes</a>
+    <a href="#s5"><span class="num">5</span> Arquitectura de Datos</a>
+    <a href="#s6"><span class="num">6</span> Flujos de Datos</a>
+    <a href="#s7"><span class="num">7</span> Seguridad</a>
+    <a href="#s8"><span class="num">8</span> API Reference</a>
+    <a href="#s9"><span class="num">9</span> Infraestructura</a>
+    <a href="#s10"><span class="num">10</span> Modelos Financieros</a>
+    <a href="#s11"><span class="num">11</span> Decisiones</a>
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<div class="main-content">
+
+  <!-- Header -->
+  <div class="doc-header">
+    <div class="doc-type">📐 Documento de Arquitectura</div>
+    <h1>Arquitectura del Sistema</h1>
+    <p class="subtitle">EFC Financial Model — Plataforma de Análisis Financiero Avanzado</p>
+    <div class="doc-meta">
+      <div class="meta-item"><span class="label">Versión</span><span class="value">2.0</span></div>
+      <div class="meta-item"><span class="label">Fecha</span><span class="value">Marzo 2026</span></div>
+      <div class="meta-item"><span class="label">Elaborado por</span><span class="value">Equipo de Desarrollo EFC</span></div>
+      <div class="meta-item"><span class="label">Estado</span><span class="value status-ok">Producción</span></div>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- S1: Resumen Ejecutivo -->
+    <section id="s1">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <h2>Resumen Ejecutivo</h2>
+      </div>
+      <p>EFC Financial Model es una plataforma web completa de análisis financiero empresarial que combina tecnología de IA con metodologías Goldman Sachs PWM para analistas de EFC SAC.</p>
+      <div class="card-grid">
+        <div class="card gold-accent"><div class="card-title">Ingesta de Datos</div><div class="card-value" style="font-size:14px;margin-top:4px">PDF + OCR IA</div><div class="card-sub">Extracción automática con Claude Vision</div></div>
+        <div class="card gold-accent"><div class="card-title">Modelos GS PWM</div><div class="card-value">14</div><div class="card-sub">Modelos financieros profesionales</div></div>
+        <div class="card gold-accent"><div class="card-title">Pilares Diagnóstico</div><div class="card-value">9</div><div class="card-sub">Goldman Sachs PWM Framework</div></div>
+        <div class="card gold-accent"><div class="card-title">Datos históricos</div><div class="card-value">2021–24</div><div class="card-sub">EFC SAC ejercicios fiscales</div></div>
+        <div class="card gold-accent"><div class="card-title">Chat IA</div><div class="card-value" style="font-size:14px;margin-top:4px">Claude AI</div><div class="card-sub">Agente conversacional financiero</div></div>
+        <div class="card gold-accent"><div class="card-title">Proyecciones</div><div class="card-value">5 años</div><div class="card-sub">Sensibilidad y escenarios</div></div>
+      </div>
+    </section>
+
+    <!-- S2: Visión General -->
+    <section id="s2">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <h2>Visión General del Sistema</h2>
+      </div>
+      <div class="arch-diagram">
+        <pre>
+                     INTERNET / CLIENTE
+                https://eeff.efc.com.pe
+                          │ HTTPS (443)
+                          ▼
+            ┌─────────────────────────────┐
+            │      TRAEFIK REVERSE PROXY  │
+            │  SSL/TLS · Let's Encrypt    │
+            └──────────┬──────────────────┘
+                       │
+          ┌────────────┴──────────────┐
+          │ /                         │ /api/*
+          ▼                           ▼
+   ┌──────────────┐          ┌──────────────────┐
+   │  FRONTEND    │◄────────►│  BACKEND Node.js │
+   │  Nginx+React │   HTTP   │  Express · 8001  │
+   └──────────────┘          └───────┬──────────┘
+                                     │
+                    ┌────────────────┼──────────────┐
+                    ▼                ▼              ▼
+             ┌────────────┐  ┌──────────────┐  ┌──────────┐
+             │ PostgreSQL │  │ Anthropic AI │  │ Azure AD │
+             │     15     │  │  Claude AI   │  │ OAuth2.0 │
+             └────────────┘  └──────────────┘  └──────────┘</pre>
+      </div>
+      <h3>Entorno de Producción</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Componente</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Servidor</strong></td><td>VPS Ubuntu 22.04 · 158.220.115.192</td></tr>
+            <tr><td><strong>Dominio</strong></td><td>eeff.efc.com.pe</td></tr>
+            <tr><td><strong>Certificado SSL</strong></td><td>Let's Encrypt (auto-renovación vía Traefik)</td></tr>
+            <tr><td><strong>Orquestación</strong></td><td>Docker Compose — 4 contenedores</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- S3: Stack Tecnológico -->
+    <section id="s3">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <h2>Stack Tecnológico</h2>
+      </div>
+      <h3>Frontend</h3>
+      <div class="stack-group">
+        <div class="stack-pills">
+          <span class="pill fe">React <span class="version">18.2</span></span>
+          <span class="pill fe">Vite <span class="version">5.0</span></span>
+          <span class="pill fe">TailwindCSS <span class="version">3.4</span></span>
+          <span class="pill fe">Recharts <span class="version">2.10</span></span>
+          <span class="pill fe">MSAL React <span class="version">2.2</span></span>
+          <span class="pill fe">react-markdown <span class="version">10.1</span></span>
+          <span class="pill fe">Axios <span class="version">1.6</span></span>
+          <span class="pill fe">Nginx <span class="version">alpine</span></span>
+        </div>
+      </div>
+      <h3>Backend</h3>
+      <div class="stack-group">
+        <div class="stack-pills">
+          <span class="pill be">Node.js <span class="version">20 LTS</span></span>
+          <span class="pill be">Express <span class="version">4.18</span></span>
+          <span class="pill be">PostgreSQL <span class="version">15</span></span>
+          <span class="pill be">SQLite <span class="version">dev</span></span>
+          <span class="pill be">Anthropic SDK <span class="version">0.78</span></span>
+          <span class="pill be">Passport Azure AD <span class="version">4.3</span></span>
+          <span class="pill be">JWT <span class="version">9.0</span></span>
+          <span class="pill be">pdfkit <span class="version">0.15</span></span>
+        </div>
+      </div>
+      <h3>Infraestructura</h3>
+      <div class="stack-group">
+        <div class="stack-pills">
+          <span class="pill infra">Docker Compose</span>
+          <span class="pill infra">Traefik 2.x</span>
+          <span class="pill infra">Let's Encrypt</span>
+          <span class="pill infra">Ubuntu 22.04 LTS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- S4: Componentes -->
+    <section id="s4">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <h2>Arquitectura de Componentes</h2>
+      </div>
+      <h3>4.1 Frontend — Árbol de Componentes React</h3>
+      <div class="arch-diagram">
+        <pre>
+App.jsx  ←  Raíz: auth · routing · estado global
+│
+├── LoginPage.jsx           ← Microsoft OAuth flow
+├── Sidebar.jsx             ← Navegación colapsable
+├── Dashboard.jsx           ← KPIs · sparklines · alertas
+│   └── ScoreGauge.jsx      ← Medidor Health Score 0–100
+├── UploadPage.jsx          ← Upload PDF + entrada manual
+├── DiagnosticReport.jsx    ← Reporte GS PWM 9 pilares
+│   └── ModelScenarios.jsx  ← ModelInfoCard · 14 modelos
+│       └── models/
+│           ├── DcfModel.jsx · AltmanModel.jsx · EvaModel.jsx
+│           └── [11 modelos más...]
+├── FinancialsPage.jsx      ← Estados financieros · ratios · CCC
+├── ProjectionPage.jsx      ← Proyecciones 5 años · sensibilidad
+├── AiChatPage.jsx          ← Chat con agente Claude AI
+└── AdminPage.jsx           ← Gestión de usuarios (admin)</pre>
+      </div>
+
+      <h3>4.2 Backend — Módulos Node.js</h3>
+      <div class="arch-diagram">
+        <pre>
+server.js (45KB)   ← Punto de entrada principal
+│
+├── Routers
+│   ├── /api/auth      ← Autenticación + JWT
+│   ├── /api/admin     ← Gestión usuarios (admin)
+│   ├── /api/companies ← CRUD empresas
+│   ├── /api/upload    ← Archivos + parsing
+│   ├── /api/analysis  ← Generación de reportes
+│   └── /api/ai/chat   ← Agente conversacional SSE
+│
+├── db.js              ← Abstracción SQLite / PostgreSQL
+├── analyzer.js        ← Motor financiero · GS PWM · Health Score
+├── claudeOCR.js       ← PDF → Images → Claude Vision → JSON
+└── pdfParser.js       ← Extracción texto (fallback)</pre>
+      </div>
+
+      <h3>4.3 Gestión de Estado Frontend</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mecanismo</th><th>Datos</th><th>Alcance</th></tr></thead>
+          <tbody>
+            <tr><td><strong>React Context</strong> <code>ModelContext</code></td><td>Modelo activo, parámetros WACC/tasa</td><td>Global en-sesión</td></tr>
+            <tr><td><strong>localStorage</strong> <code>efc_auth_token</code></td><td>JWT de autenticación</td><td>Persistente</td></tr>
+            <tr><td><strong>localStorage</strong> <code>efc_chat_history_v1</code></td><td>Historial de chat</td><td>Persistente</td></tr>
+            <tr><td><strong>Props drilling</strong></td><td>reportData → DiagnosticReport → Models</td><td>Local</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- S5: Datos -->
+    <section id="s5">
+      <div class="section-header">
+        <div class="section-num">5</div>
+        <h2>Arquitectura de Datos</h2>
+      </div>
+      <h3>5.1 Esquema de Base de Datos</h3>
+      <div class="arch-diagram">
+        <pre>
+┌──────────────────────────────────────┐
+│            companies                 │
+│  id · name · ruc · sector            │
+└──────────────┬───────────────────────┘
+               │ 1:N (company_id FK)
+    ┌──────────┼────────────┬──────────────┐
+    ▼          ▼            ▼              ▼
+┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐
+│ balance  │ │ income   │ │  cash    │ │ analysis_reports │
+│ _sheets  │ │ _stmts   │ │  _flows  │ │  health_score    │
+│ 26 cols  │ │ 12 cols  │ │  4 cols  │ │  9 JSON pillars  │
+│UNIQUE(c,y)│ │UNIQUE(c,y)│ │UNIQUE(c,y)│ │  generated_at   │
+└──────────┘ └──────────┘ └──────────┘ └──────────────────┘
+
+┌──────────────────────┐  ┌──────────────────────────┐
+│        users         │  │     financial_files      │
+│  email · role        │  │  file_name · raw_text    │
+│  microsoft_id        │  │  parsed_data (JSON)      │
+└──────────────────────┘  └──────────────────────────┘</pre>
+      </div>
+
+      <h3>5.2 JSON del Reporte GS PWM (estructura)</h3>
+      <pre>{
+  "net_worth_analysis":     { "total_assets": 5240000, "leverage_ratio": 0.67, "assessment": "ESTABLE" },
+  "cashflow_analysis":      { "dscr": 2.1, "tasa_ahorro": 28.6, "assessment": "SALUDABLE" },
+  "resilience_analysis":    { "months_reserve": 4.2, "target": 6 },
+  "debt_optimization":      { "strategy": "AVALANCHE", "net_debt_ebitda": 1.9 },
+  "insurance_audit":        { ... },
+  "asset_allocation":       { ... },
+  "retirement_projection":  { ... },
+  "tax_efficiency":         { ... },
+  "succession_architecture":{ ... },
+  "health_score": 74
+}</pre>
+    </section>
+
+    <!-- S6: Flujos -->
+    <section id="s6">
+      <div class="section-header">
+        <div class="section-num">6</div>
+        <h2>Flujos de Datos Clave</h2>
+      </div>
+      <h3>6.1 Ingesta de PDF con OCR</h3>
+      <div class="arch-diagram">
+        <pre>
+Usuario → [Upload PDF] → Frontend
+  Frontend → POST /api/upload → Backend
+    Backend → pdf-parse (extrae texto)
+      ¿Texto vacío? → PDF escaneado
+        Backend → PDF a imágenes
+        Backend → Claude Vision API
+          Claude → JSON estructurado ←
+      Backend → UPSERT balance_sheets / income_stmts / cash_flows
+  Frontend ← { success: true } ← Backend
+Usuario ← Toast "Procesado correctamente"</pre>
+      </div>
+      <h3>6.2 Chat con Agente IA (SSE Streaming)</h3>
+      <div class="arch-diagram">
+        <pre>
+Frontend → POST /api/ai/chat { messages, company_id }
+  Backend → getFinancials(companyId)  ← DB
+  Backend → buildSystemPrompt(financialData)
+  Backend → Anthropic.messages.stream(prompt + messages)
+    ← SSE: data: {"text": "token..."}
+    ← SSE: data: {"text": "token..."}  (streaming)
+    ← SSE: data: [DONE]
+Frontend: acumula tokens → renderiza Markdown en tiempo real</pre>
+      </div>
+      <h3>6.3 OAuth Microsoft</h3>
+      <div class="arch-diagram">
+        <pre>
+Usuario → Clic "Login Microsoft"
+  MSAL → Popup Azure AD → usuario ingresa credenciales
+  MSAL ← id_token (JWT firmado por Microsoft)
+  Frontend → POST /api/auth/login { id_token }
+    Backend → jwks-rsa → valida firma RS256 Azure
+    Backend → upsert user (email, name, microsoft_id)
+    Backend ← JWT propio (7 días, SESSION_SECRET)
+  Frontend ← JWT propio → localStorage.setItem
+App mounted con sesión activa</pre>
+      </div>
+    </section>
+
+    <!-- S7: Seguridad -->
+    <section id="s7">
+      <div class="section-header">
+        <div class="section-num">7</div>
+        <h2>Seguridad y Autenticación</h2>
+      </div>
+      <div class="security-stack">
+        <div class="sec-layer"><div class="sec-num">1</div><div class="sec-content"><div class="sec-title">TLS/HTTPS — Traefik + Let's Encrypt</div><div class="sec-desc">Todo el tráfico cifrado en tránsito. Auto-renovación de certificados.</div></div></div>
+        <div class="sec-layer"><div class="sec-num">2</div><div class="sec-content"><div class="sec-title">Autenticación Microsoft Azure AD</div><div class="sec-desc">OAuth 2.0 / OIDC · Restricción a dominio @efc.com.pe · JWT firmado RS256.</div></div></div>
+        <div class="sec-layer"><div class="sec-num">3</div><div class="sec-content"><div class="sec-title">Autorización por Rol (RBAC)</div><div class="sec-desc">admin: gestión usuarios, crear empresas. analyst: lectura y análisis.</div></div></div>
+        <div class="sec-layer"><div class="sec-num">4</div><div class="sec-content"><div class="sec-title">Red Docker Interna Aislada</div><div class="sec-desc">PostgreSQL sin exposición pública. Backend accesible solo desde Traefik.</div></div></div>
+        <div class="sec-layer"><div class="sec-num">5</div><div class="sec-content"><div class="sec-title">Variables de Entorno</div><div class="sec-desc">Todos los secretos en .env (permisos 600). No versionados en git.</div></div></div>
+      </div>
+
+      <h3>7.2 Política de Roles</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Operación</th><th class="center">analyst</th><th class="center">admin</th></tr></thead>
+          <tbody>
+            <tr><td>Ver dashboard y KPIs</td><td class="center badge-yes">✓</td><td class="center badge-yes">✓</td></tr>
+            <tr><td>Subir PDF / Entrada manual</td><td class="center badge-yes">✓</td><td class="center badge-yes">✓</td></tr>
+            <tr><td>Generar análisis GS PWM</td><td class="center badge-yes">✓</td><td class="center badge-yes">✓</td></tr>
+            <tr><td>Chat con agente IA</td><td class="center badge-yes">✓</td><td class="center badge-yes">✓</td></tr>
+            <tr><td>Exportar PDF</td><td class="center badge-yes">✓</td><td class="center badge-yes">✓</td></tr>
+            <tr><td>Crear empresa</td><td class="center badge-no">✗</td><td class="center badge-yes">✓</td></tr>
+            <tr><td>Gestionar usuarios</td><td class="center badge-no">✗</td><td class="center badge-yes">✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- S8: API -->
+    <section id="s8">
+      <div class="section-header">
+        <div class="section-num">8</div>
+        <h2>API Reference</h2>
+      </div>
+      <p><strong>Base URL Producción:</strong> <code>https://eeff.efc.com.pe</code> &nbsp;|&nbsp; <strong>Dev:</strong> <code>http://localhost:8001</code></p>
+      <p>Rutas protegidas requieren: <code>Authorization: Bearer &lt;jwt_token&gt;</code></p>
+
+      <h3>Endpoints completos</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Ruta</th><th>Auth</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method get">GET</span></td><td><code>/health</code></td><td><span class="auth-badge auth-none">ninguna</span></td><td>Health check del servidor</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/auth/me</code></td><td><span class="auth-badge auth-none">opcional</span></td><td>Info usuario actual</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/auth/login</code></td><td><span class="auth-badge auth-none">ninguna</span></td><td>OAuth token exchange → JWT</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/companies</code></td><td><span class="auth-badge auth-analyst">analyst</span></td><td>Listar empresas</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/companies</code></td><td><span class="auth-badge auth-admin">admin</span></td><td>Crear empresa</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/upload/</code></td><td><span class="auth-badge auth-analyst">analyst</span></td><td>Upload PDF (multipart/form-data)</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/upload/files/:id</code></td><td><span class="auth-badge auth-analyst">analyst</span></td><td>Listar archivos de empresa</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/upload/manual</code></td><td><span class="auth-badge auth-analyst">analyst</span></td><td>Entrada manual de datos JSON</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/analysis/generate/:id</code></td><td><span class="auth-badge auth-analyst">analyst</span></td><td>Generar reporte GS PWM</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/analysis/report/:id</code></td><td><span class="auth-badge auth-analyst">analyst</span></td><td>Obtener reporte + datos financieros</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/analysis/financials/:id</code></td><td><span class="auth-badge auth-analyst">analyst</span></td><td>Estados financieros crudos</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/analysis/export-pdf/:id</code></td><td><span class="auth-badge auth-analyst">analyst</span></td><td>Exportar reporte como PDF</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/ai/chat</code></td><td><span class="auth-badge auth-analyst">analyst</span></td><td>Chat IA con streaming SSE</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/admin/users</code></td><td><span class="auth-badge auth-admin">admin</span></td><td>Listar todos los usuarios</td></tr>
+            <tr><td><span class="method patch">PATCH</span></td><td><code>/api/admin/users/:id</code></td><td><span class="auth-badge auth-admin">admin</span></td><td>Actualizar rol/estado usuario</td></tr>
+            <tr><td><span class="method delete">DELETE</span></td><td><code>/api/admin/users/:id</code></td><td><span class="auth-badge auth-admin">admin</span></td><td>Eliminar usuario</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- S9: Infraestructura -->
+    <section id="s9">
+      <div class="section-header">
+        <div class="section-num">9</div>
+        <h2>Infraestructura de Despliegue</h2>
+      </div>
+      <h3>Contenedores Docker (Producción)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Contenedor</th><th>Imagen</th><th>Red</th><th>Puerto</th></tr></thead>
+          <tbody>
+            <tr><td><code>efc_postgres</code></td><td>postgres:15-alpine</td><td>interna</td><td>5432 (interno)</td></tr>
+            <tr><td><code>efc_backend</code></td><td>./backend-node</td><td>traefik + interna</td><td>8001</td></tr>
+            <tr><td><code>efc_frontend</code></td><td>./frontend (Nginx)</td><td>traefik-public</td><td>80/443</td></tr>
+            <tr><td><code>traefik</code></td><td>traefik:v2.x</td><td>traefik-public</td><td>80, 443</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Comandos de Despliegue</h3>
+      <pre># Despliegue completo
+docker compose -f docker-compose.prod.yml build
+docker compose -f docker-compose.prod.yml up -d
+
+# Solo frontend (cambios UI — más rápido)
+docker compose -f docker-compose.prod.yml build frontend
+docker compose -f docker-compose.prod.yml up -d frontend
+
+# Verificar estado
+docker compose -f docker-compose.prod.yml ps
+curl https://eeff.efc.com.pe/health</pre>
+    </section>
+
+    <!-- S10: Modelos -->
+    <section id="s10">
+      <div class="section-header">
+        <div class="section-num">10</div>
+        <h2>Modelos Financieros Implementados</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Modelo</th><th>Comando</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><span class="model-num">1</span></td><td><strong>Discounted Cash Flow</strong></td><td><span class="model-cmd">DCF</span></td><td>Valoración por flujos descontados (WACC)</td></tr>
+            <tr><td><span class="model-num">2</span></td><td><strong>Comparable Companies</strong></td><td><span class="model-cmd">COMPS</span></td><td>Múltiplos EV/EBITDA vs peers del sector</td></tr>
+            <tr><td><span class="model-num">3</span></td><td><strong>Leveraged Buyout</strong></td><td><span class="model-cmd">LBO</span></td><td>Estructura deuda/equity en adquisición</td></tr>
+            <tr><td><span class="model-num">4</span></td><td><strong>Monte Carlo</strong></td><td><span class="model-cmd">MONTE CARLO</span></td><td>Simulación 10,000 escenarios de riesgo</td></tr>
+            <tr><td><span class="model-num">5</span></td><td><strong>Black-Scholes</strong></td><td><span class="model-cmd">BLACK-SCHOLES</span></td><td>Valoración opciones financieras / Greeks</td></tr>
+            <tr><td><span class="model-num">6</span></td><td><strong>CAPM / Fama-French</strong></td><td><span class="model-cmd">CAPM</span></td><td>Costo de equity y beta sectorial</td></tr>
+            <tr><td><span class="model-num">7</span></td><td><strong>GS Private Wealth</strong></td><td><span class="model-cmd">GS PWM</span></td><td>Diagnóstico integral 9 pilares</td></tr>
+            <tr><td><span class="model-num">8</span></td><td><strong>DuPont Analysis</strong></td><td><span class="model-cmd">DUPONT</span></td><td>Descomposición ROE en 5 drivers</td></tr>
+            <tr><td><span class="model-num">9</span></td><td><strong>Economic Value Added</strong></td><td><span class="model-cmd">EVA</span></td><td>NOPAT vs Costo de Capital</td></tr>
+            <tr><td><span class="model-num">10</span></td><td><strong>Altman Z-Score</strong></td><td><span class="model-cmd">ALTMAN</span></td><td>Predicción riesgo de quiebra</td></tr>
+            <tr><td><span class="model-num">11</span></td><td><strong>Balanced Scorecard</strong></td><td><span class="model-cmd">BSC</span></td><td>4 perspectivas estratégicas</td></tr>
+            <tr><td><span class="model-num">12</span></td><td><strong>Precedent Transactions</strong></td><td><span class="model-cmd">PRECEDENT</span></td><td>Valoración por M&amp;A comparables</td></tr>
+            <tr><td><span class="model-num">13</span></td><td><strong>Value at Risk</strong></td><td><span class="model-cmd">VAR</span></td><td>VaR 95% y CVaR (pérdida esperada)</td></tr>
+            <tr><td><span class="model-num">14</span></td><td><strong>Markowitz MPT</strong></td><td><span class="model-cmd">MARKOWITZ</span></td><td>Frontera eficiente de portafolio</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Fórmulas Clave</h3>
+      <div class="formula-box">
+        <div class="formula-title">Altman Z-Score (Modelo Privado)</div>
+        <pre><span class="var">Z'</span> = 0.717·X1 + 0.847·X2 + 3.107·X3 + 0.420·X4 + 0.998·X5
+X1 = Capital Trabajo / Activo Total
+X2 = Utilidades Retenidas / Activo Total
+X3 = EBIT / Activo Total
+X4 = Patrimonio / Pasivo Total
+X5 = Ventas / Activo Total
+
+<span class="result">Z' > 2.9 → Zona Segura | 1.23 &lt; Z' &lt; 2.9 → Zona Gris | Z' &lt; 1.23 → Distress</span></pre>
+      </div>
+      <div class="formula-box">
+        <div class="formula-title">EVA — Economic Value Added</div>
+        <pre><span class="var">NOPAT</span> = EBIT × (1 − Tasa Impositiva)
+<span class="var">IC</span>    = Patrimonio + Deuda con Costo Financiero
+<span class="var">ROIC</span>  = NOPAT / IC
+<span class="result">EVA</span>   = (ROIC − WACC) × IC        [EVA > 0 → creación de valor]</pre>
+      </div>
+      <div class="formula-box">
+        <div class="formula-title">Health Score (0–100)</div>
+        <pre><span class="var">Score</span> = Σ wᵢ × f(ratioᵢ)   donde Σwᵢ = 100%
+Liquidez 15% | Solvencia 20% | Rentabilidad 20%
+Flujo Caja 20% | Eficiencia 10% | <span class="result">Crecimiento 15%</span></pre>
+      </div>
+    </section>
+
+    <!-- S11: Decisiones -->
+    <section id="s11">
+      <div class="section-header">
+        <div class="section-num">11</div>
+        <h2>Decisiones de Arquitectura</h2>
+      </div>
+      <div class="adr-card">
+        <h4>ADR-01: Node.js vs Python Backend</h4>
+        <ul>
+          <li>Mejor soporte nativo para SSE streaming del chat IA</li>
+          <li>Generación de PDF con pdfkit sin dependencias externas</li>
+          <li>Menor overhead para operaciones I/O intensivas</li>
+          <li>Compatibilidad con better-sqlite3 para dev sin PostgreSQL</li>
+        </ul>
+      </div>
+      <div class="adr-card">
+        <h4>ADR-02: SQLite (Dev) / PostgreSQL (Prod)</h4>
+        <ul>
+          <li>La capa <code>db.js</code> abstrae ambos motores con la misma API</li>
+          <li>Desarrollo local sin configuración de contenedores adicionales</li>
+          <li>Producción con connection pool pg para concurrencia</li>
+        </ul>
+      </div>
+      <div class="adr-card">
+        <h4>ADR-03: SSE en lugar de WebSockets para Chat IA</h4>
+        <ul>
+          <li>Comunicación unidireccional server→client es suficiente</li>
+          <li>Compatible con HTTP/1.1 sin protocolo adicional</li>
+          <li>Menor complejidad de implementación y mantenimiento</li>
+        </ul>
+      </div>
+      <div class="adr-card">
+        <h4>ADR-04: React Context vs Redux</h4>
+        <ul>
+          <li>Solo se comparten modelo activo y parámetros — sin operaciones async complejas</li>
+          <li>Datos frescos obtenidos de la API por cada componente</li>
+          <li>Evita boilerplate innecesario para el alcance del proyecto</li>
+        </ul>
+      </div>
+      <div class="adr-card">
+        <h4>ADR-05: Procesamiento PDF Dual (texto + OCR)</h4>
+        <ul>
+          <li><strong>pdf-parse:</strong> rápido y gratuito para PDFs textuales</li>
+          <li><strong>Claude Vision:</strong> para PDFs escaneados o con tablas complejas</li>
+          <li>Fallback automático — el usuario no distingue el método usado</li>
+        </ul>
+      </div>
+    </section>
+
+  </div><!-- /content-area -->
+
+  <div class="footer">
+    Documento de Arquitectura · <span>EFC Financial Model v2.0</span> · Marzo 2026 · Equipo de Desarrollo EFC SAC
+  </div>
+</div><!-- /main-content -->
+</div><!-- /page-wrap -->
+</body>
+</html>

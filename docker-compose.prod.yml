@@ -1,0 +1,83 @@
+version: '3.8'
+
+networks:
+  traefik-public:
+    external: true
+  efc-financial-internal:
+    internal: true
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: efc_postgres
+    environment:
+      POSTGRES_DB: efc_financial
+      POSTGRES_USER: efc_user
+      POSTGRES_PASSWORD: EFCsecure2024!
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - efc-financial-internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U efc_user -d efc_financial"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend-node
+      dockerfile: Dockerfile
+    container_name: efc_backend
+    env_file:
+      - ./backend-node/.env
+    environment:
+      DATABASE_URL: postgresql://efc_user:EFCsecure2024!@postgres:5432/efc_financial
+      PORT: 8001
+      NODE_ENV: production
+      APP_URL: https://eeff.efc.com.pe
+    volumes:
+      - uploads_data:/app/uploads
+    networks:
+      - efc-financial-internal
+      - traefik-public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-public"
+      - "traefik.http.routers.efc-financial-api.rule=Host(`eeff.efc.com.pe`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.efc-financial-api.entrypoints=websecure"
+      - "traefik.http.routers.efc-financial-api.tls=true"
+      - "traefik.http.routers.efc-financial-api.tls.certresolver=letsencrypt"
+      - "traefik.http.services.efc-financial-api.loadbalancer.server.port=8001"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: efc_frontend
+    networks:
+      - traefik-public
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-public"
+      - "traefik.http.routers.efc-financial.rule=Host(`eeff.efc.com.pe`)"
+      - "traefik.http.routers.efc-financial.entrypoints=websecure"
+      - "traefik.http.routers.efc-financial.tls=true"
+      - "traefik.http.routers.efc-financial.tls.certresolver=letsencrypt"
+      - "traefik.http.services.efc-financial.loadbalancer.server.port=80"
+      # HTTP redirect to HTTPS
+      - "traefik.http.routers.efc-financial-http.rule=Host(`eeff.efc.com.pe`)"
+      - "traefik.http.routers.efc-financial-http.entrypoints=web"
+      - "traefik.http.routers.efc-financial-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
+
+volumes:
+  postgres_data:
+  uploads_data:

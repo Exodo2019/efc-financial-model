@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-navy-950 text-white font-sans;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-navy-900;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-navy-600 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gold-600;
+  }
+}
+
+@layer components {
+  .gs-card {
+    @apply bg-navy-900 border border-navy-700 rounded-lg;
+  }
+
+  .gs-card-header {
+    @apply px-6 py-4 border-b border-navy-700 flex items-center justify-between;
+  }
+
+  .gs-badge {
+    @apply px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wide;
+  }
+
+  .gs-badge-gold {
+    @apply gs-badge bg-gold-500/20 text-gold-400 border border-gold-600/30;
+  }
+
+  .gs-badge-green {
+    @apply gs-badge bg-emerald-500/20 text-emerald-400 border border-emerald-600/30;
+  }
+
+  .gs-badge-red {
+    @apply gs-badge bg-red-500/20 text-red-400 border border-red-600/30;
+  }
+
+  .gs-badge-yellow {
+    @apply gs-badge bg-yellow-500/20 text-yellow-400 border border-yellow-600/30;
+  }
+
+  .gs-btn-primary {
+    @apply bg-gold-500 hover:bg-gold-400 text-navy-950 font-semibold px-4 py-2 rounded transition-colors duration-200;
+  }
+
+  .gs-btn-secondary {
+    @apply bg-navy-700 hover:bg-navy-600 text-white font-medium px-4 py-2 rounded border border-navy-600 transition-colors duration-200;
+  }
+
+  .gs-table {
+    @apply w-full text-sm;
+  }
+
+  .gs-table th {
+    @apply text-left text-xs text-gray-400 uppercase tracking-wider py-3 px-4 border-b border-navy-700 bg-navy-800;
+  }
+
+  .gs-table td {
+    @apply py-3 px-4 border-b border-navy-800 text-gray-200;
+  }
+
+  .gs-table tr:hover td {
+    @apply bg-navy-800/50;
+  }
+
+  .metric-value {
+    @apply text-2xl font-bold text-white;
+  }
+
+  .metric-label {
+    @apply text-xs text-gray-400 uppercase tracking-wider mt-1;
+  }
+
+  .pillar-tab {
+    @apply px-4 py-2 text-sm font-medium rounded-t transition-colors cursor-pointer;
+  }
+
+  .pillar-tab.active {
+    @apply bg-navy-700 text-gold-400 border-t border-l border-r border-navy-600;
+  }
+
+  .pillar-tab:not(.active) {
+    @apply text-gray-400 hover:text-white;
+  }
+}
+
+.score-ring {
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
