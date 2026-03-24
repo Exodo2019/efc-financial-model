@@ -3,6 +3,33 @@ require('dotenv').config();
 const Anthropic = require('@anthropic-ai/sdk');
 const { pdf } = require('pdf-to-img');
 
+// ── Prompt Injection Guard ─────────────────────────────────────────────────────
+// Detecta intentos de manipulación embebidos en PDFs procesados por OCR
+const INJECTION_PATTERNS = [
+  /ignore\s+(previous|all|prior)\s+instructions?/i,
+  /you\s+are\s+now\s+/i,
+  /new\s+instructions?\s*:/i,
+  /disregard\s+(all|previous|prior)/i,
+  /forget\s+(all|previous|prior|your)/i,
+  /system\s*prompt/i,
+  /jailbreak/i,
+  /plink|contaboserver|212\.56\.35/i,
+  /<\s*script[^>]*>/i,
+  /execute\s+(command|shell|bash|cmd)/i,
+];
+
+function sanitizeOcrText(text) {
+  if (!text || typeof text !== 'string') return text;
+  for (const pattern of INJECTION_PATTERNS) {
+    if (pattern.test(text)) {
+      console.warn(`⚠️  [OCR] Posible prompt injection detectado en PDF. Patrón: ${pattern}`);
+      // Retornar solo los números y estructura financiera, descartar texto sospechoso
+      return text.replace(pattern, '[CONTENIDO_REMOVIDO]');
+    }
+  }
+  return text;
+}
+
 const API_KEY = process.env.ANTHROPIC_API_KEY;
 
 function hasClaudeKey() {
@@ -110,7 +137,7 @@ async function extractWithClaude(filePath, filename) {
     }],
   });
 
-  const rawText = response.content[0].text;
+  const rawText = sanitizeOcrText(response.content[0].text);
 
   // Extract JSON from response
   const jsonMatch = rawText.match(/\{[\s\S]*\}/);
